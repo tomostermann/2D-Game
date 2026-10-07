@@ -3,6 +3,7 @@ package com.hallowedblades;
 import com.badlogic.gdx.Game;
 import com.hallowedblades.engine.GameStateManager;
 import com.hallowedblades.events.EventBus;
+import com.hallowedblades.screens.GameScreen;
 import com.hallowedblades.settings.Settings;
 
 /**
@@ -29,7 +30,7 @@ public class HallowedBlades extends Game {
         // screens.register(ScreenType.END, () -> new EndScreen(this));
         // screens.goTo(ScreenType.MAIN_MENU);
 
-        setScreen(new FirstScreen());
+        setScreen(new GameScreen());
     }
 
     /** @return the options of the game */
