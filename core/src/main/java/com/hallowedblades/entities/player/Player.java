@@ -1,5 +1,6 @@
 package com.hallowedblades.entities.player;
 
+import com.badlogic.gdx.math.Vector2;
 import com.hallowedblades.bonus.Bonus;
 import com.hallowedblades.entities.Damageable;
 import com.hallowedblades.entities.GameCharacter;
@@ -18,8 +19,15 @@ import java.util.List;
  *
  * <p>The same instance is kept from one stage to the next, so its bonuses follow it. A game
  * over creates a new player.</p>
+ *
+ * <p>Each frame the player looks at the mouse (or the right stick), moves with the effective
+ * movement speed and updates its skills. The input controller itself is updated by the screen,
+ * once per frame, before the entities.</p>
  */
 public abstract class Player extends GameCharacter {
+
+    /** Side of the square hitbox of both classes, in world units. */
+    public static final float HITBOX_SIZE = 20f;
 
     /** Source of the player's commands, keyboard/mouse or gamepad. */
     protected InputController input;
@@ -30,6 +38,7 @@ public abstract class Player extends GameCharacter {
 
     private final PlayerClass playerClass;
     private final List<Bonus> bonuses = new ArrayList<>();
+    private boolean moving;
 
     /**
      * Creates a player.
@@ -48,6 +57,68 @@ public abstract class Player extends GameCharacter {
 
     /** Performs a basic attack in the aiming direction (left click / RT). */
     public abstract void attack();
+
+    // ---------------------------------------------------------------- Movement
+
+    /**
+     * Aims, moves and updates the skills. A subclass that overrides this method must call
+     * {@code super.updateBehavior(delta)} to keep them.
+     *
+     * @param delta time since the last frame, in seconds
+     */
+    @Override
+    protected void updateBehavior(float delta) {
+        if (input != null) {
+            setFacing(input.getAimDirection(position));
+            move(input.getMoveDirection(), delta);
+        } else {
+            moving = false;
+        }
+        updateSkills(delta);
+    }
+
+    /**
+     * Moves the player, at most {@code effective speed * delta} world units.
+     *
+     * <p>X and Y are tested separately against the map: when one axis is blocked the other one
+     * still moves, so the player slides along walls instead of sticking to them.</p>
+     *
+     * @param direction wanted direction, of length between 0 and 1
+     * @param delta     time since the last frame, in seconds
+     */
+    protected void move(Vector2 direction, float delta) {
+        moving = !direction.isZero();
+        if (!moving) {
+            return;
+        }
+        float distance = getEffectiveMoveSpeed() * delta;
+        float dx = direction.x * distance;
+        float dy = direction.y * distance;
+        if (canStandAt(position.x + dx, position.y)) {
+            position.x += dx;
+        }
+        if (canStandAt(position.x, position.y + dy)) {
+            position.y += dy;
+        }
+    }
+
+    /** @return true if the player moved during the last frame, used to pick the walk animation */
+    public boolean isMoving() {
+        return moving;
+    }
+
+    private boolean canStandAt(float x, float y) {
+        return world == null || !world.collidesWithMap(getBoundsAt(x, y));
+    }
+
+    private void updateSkills(float delta) {
+        if (primarySkill != null) {
+            primarySkill.update(delta);
+        }
+        if (secondarySkill != null) {
+            secondarySkill.update(delta);
+        }
+    }
 
     /** @return the skill bound to A / LB */
     public Skill getPrimarySkill() {
