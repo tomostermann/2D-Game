@@ -31,3 +31,13 @@ Useful Gradle tasks and flags:
 
 Note that most tasks that are not specific to a single project can be run with `name:` prefix, where the `name` should be replaced with the ID of a specific project.
 For example, `core:clean` removes `build` folder only from the `core` project.
+
+## Assets
+
+| Contenu | Source | Licence |
+|---|---|---|
+| Personnages (`assets/sprites/characters.*`) et tilesets (`assets/maps/tilesets/`) | [Ninja Adventure – Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack), par Pixel-boy et AAA | CC0 1.0 (domaine public, attribution non obligatoire) |
+| Skin UI par défaut (`assets/ui/`) | Généré par gdx-liftoff | Apache 2.0 (LibGDX) |
+
+L'atlas des personnages est généré par `tools/pack_characters.py` à partir du pack (voir l'en-tête du script).
+
