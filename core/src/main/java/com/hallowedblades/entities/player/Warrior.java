@@ -12,7 +12,7 @@ public class Warrior extends Player {
      * Base stats: high health and defense, medium damage, medium speed. Values to tune during
      * balancing.
      */
-    public static final Stats BASE_STATS = new BaseStats(150f, 12f, 30f, 110f, 1.2f, 1f);
+    public static final Stats BASE_STATS = new BaseStats(150f, 12f, 30f, 70f, 1.2f, 1f);
 
     /**
      * Creates a warrior.

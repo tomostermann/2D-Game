@@ -26,8 +26,8 @@ import java.util.List;
  */
 public abstract class Player extends GameCharacter {
 
-    /** Side of the square hitbox of both classes, in world units. */
-    public static final float HITBOX_SIZE = 20f;
+    /** Side of the square hitbox of both classes, in world units (sprites are 16 x 16). */
+    public static final float HITBOX_SIZE = 12f;
 
     /** Source of the player's commands, keyboard/mouse or gamepad. */
     protected InputController input;
