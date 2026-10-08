@@ -12,7 +12,7 @@ public class Assassin extends Player {
      * Base stats: low health and defense, high damage, high speed. Values to tune during
      * balancing.
      */
-    public static final Stats BASE_STATS = new BaseStats(90f, 18f, 10f, 150f, 1.6f, 1f);
+    public static final Stats BASE_STATS = new BaseStats(90f, 18f, 10f, 90f, 1.6f, 1f);
 
     /**
      * Creates an assassin.
