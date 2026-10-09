@@ -23,9 +23,4 @@ public class Warrior extends Player {
     public Warrior(float x, float y) {
         super(x, y, HITBOX_SIZE, HITBOX_SIZE, BASE_STATS, PlayerClass.WARRIOR);
     }
-
-    @Override
-    public void attack() {
-        // TODO feat/player-attack
-    }
 }

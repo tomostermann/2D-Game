@@ -23,9 +23,4 @@ public class Assassin extends Player {
     public Assassin(float x, float y) {
         super(x, y, HITBOX_SIZE, HITBOX_SIZE, BASE_STATS, PlayerClass.ASSASSIN);
     }
-
-    @Override
-    public void attack() {
-        // TODO feat/player-attack
-    }
 }
