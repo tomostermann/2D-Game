@@ -1,32 +1,96 @@
 package com.hallowedblades.screens;
-import com.badlogic.gdx.ScreenAdapter;
-import com.badlogic.gdx.utils.ScreenUtils;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.hallowedblades.entities.player.Player;
+import com.hallowedblades.entities.player.PlayerClass;
+import com.hallowedblades.entities.player.PlayerFactory;
+import com.hallowedblades.events.EventBus;
+import com.hallowedblades.input.KeyboardMouseController;
+import com.hallowedblades.settings.Settings;
+import com.hallowedblades.world.GameStage;
 
-public class GameScreen extends ScreenAdapter{
+public class GameScreen extends ScreenAdapter {
     private boolean paused = false;
 
-    @Override
-    public void render(float delta){
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)){
-            paused =! paused;
-            Gdx.app.log("GameScreen", "Pause:" + paused);
+    private GameStage stage;
+    private OrthographicCamera camera;
+    private FitViewport viewport;
+    private OrthogonalTiledMapRenderer mapRenderer;
+    private ShapeRenderer shapes;
+    private KeyboardMouseController input;
+    private Player player;
 
+    @Override
+    public void show() {
+        stage = new GameStage("maps/map.tmx", new EventBus());
+
+        camera = new OrthographicCamera();
+        viewport = new FitViewport(stage.getWidth(), stage.getHeight(), camera);
+        camera.position.set(stage.getWidth() / 2, stage.getHeight() / 2, 0);
+        camera.update();
+
+        mapRenderer = new OrthogonalTiledMapRenderer(stage.getMap());
+        shapes = new ShapeRenderer();
+
+        input = new KeyboardMouseController(new Settings(), viewport);
+        Vector2 spawn = stage.getSpawnPoint();
+        player = PlayerFactory.create(PlayerClass.WARRIOR, spawn.x, spawn.y);
+        player.setInput(input);
+        stage.setPlayer(player);
+    }
+
+    @Override
+    public void render(float delta) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            paused = !paused;
+            Gdx.app.log("GameScreen", "Pause:" + paused);
         }
 
-        if(!paused){
+        if (!paused) {
             update(delta);
         }
 
         draw();
     }
-    private void update(float delta){
 
+    private void update(float delta) {
+        input.update();
+        stage.update(delta);
     }
 
-    private void draw(){
+    private void draw() {
         ScreenUtils.clear(0.1f, 0.05f, 0.15f, 1f);
+        viewport.apply();
+
+        mapRenderer.setView(camera);
+        mapRenderer.render();
+
+        shapes.setProjectionMatrix(camera.combined);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(1f, 0.2f, 0.2f, 1f);
+        Rectangle body = player.getBounds();
+        shapes.rect(body.x, body.y, body.width, body.height);
+        shapes.end();
     }
 
+    @Override
+    public void resize(int width, int height) {
+        viewport.update(width, height);
+    }
+
+    @Override
+    public void dispose() {
+        mapRenderer.dispose();
+        stage.getMap().dispose();
+        shapes.dispose();
+    }
 }
