@@ -1,0 +1,135 @@
+@startuml 1-entites
+!include _style.iuml
+title Hallowed Blades - UML v1 (1/3) : entités, stats et dégâts
+
+abstract class Entity {
+  # position : Vector2
+  # width : float
+  # height : float
+  # world : GameWorld
+  - removed : boolean
+  + {abstract} update(delta : float)
+  + getBounds() : Rectangle
+  + getBoundsAt(x : float, y : float) : Rectangle
+  + markForRemoval()
+}
+
+interface Damageable {
+  + takeDamage(raw : float, source : GameCharacter) : float
+  + heal(amount : float)
+  + getHealth() : float
+  + getMaxHealth() : float
+  + isDead() : boolean
+}
+
+abstract class GameCharacter {
+  # stats : Stats
+  # health : float
+  # facing : Vector2
+  - team : Team
+  - effects : List<StatusEffect>
+  + update(delta : float)
+  # {abstract} updateBehavior(delta : float)
+  + dealDamage(target : Damageable, damage : float) : float
+  # modifyOutgoingDamage(target, damage) : float
+  # onDamageDealt(target, dealt)
+  # tryPreventDeath() : boolean
+  # onDeath(killer : GameCharacter)
+  + applyEffect(effect : StatusEffect)
+  + getEffectiveMoveSpeed() : float
+  + getEffectiveDefense() : float
+}
+
+enum Team {
+  PLAYER
+  ENEMY
+  + opposite() : Team
+}
+
+interface Stats {
+  + getMaxHealth() : float
+  + getDamage() : float
+  + getDefense() : float
+  + getMoveSpeed() : float
+  + getAttackSpeed() : float
+  + getCooldownMultiplier() : float
+}
+class BaseStats
+abstract class StatsDecorator {
+  # wrapped : Stats
+}
+class StatBonus <<prévu>>
+
+class StatusEffect {
+  - type : StatusEffectType
+  - magnitude : float
+  - remaining : float
+  + update(delta : float)
+  + isExpired() : boolean
+}
+enum StatusEffectType {
+  SLOW
+  DEFENSE_DOWN
+  SHIELD
+  INVISIBLE
+}
+
+abstract class Player
+class Warrior
+class Assassin
+abstract class Enemy
+class Skeleton <<prévu>>
+class Ghost <<prévu>>
+class Wolf <<prévu>>
+class ExplodingPumpkin <<prévu>>
+abstract class Boss <<prévu>>
+class PumpkinBoss <<prévu>>
+class SpiderBoss <<prévu>>
+abstract class Projectile {
+  # owner : GameCharacter
+  # velocity : Vector2
+  # damage : float
+  # {abstract} onHit(target : GameCharacter)
+}
+
+Entity <|-- GameCharacter
+Entity <|-- Projectile
+Damageable <|.. GameCharacter
+GameCharacter <|-- Player
+GameCharacter <|-- Enemy
+Player <|-- Warrior
+Player <|-- Assassin
+Enemy <|-- Skeleton
+Enemy <|-- Ghost
+Enemy <|-- Wolf
+Enemy <|-- ExplodingPumpkin
+Enemy <|-- Boss
+Boss <|-- PumpkinBoss
+Boss <|-- SpiderBoss
+
+GameCharacter --> "1" Stats
+GameCharacter --> "1" Team
+GameCharacter *-- "*" StatusEffect
+StatusEffect --> StatusEffectType
+Stats <|.. BaseStats
+Stats <|.. StatsDecorator
+StatsDecorator o--> "1" Stats : wrapped
+StatsDecorator <|-- StatBonus
+Projectile --> GameCharacter : owner
+
+note right of GameCharacter
+  <b>Template Method</b>
+  update() met à jour les effets
+  puis appelle updateBehavior().
+  dealDamage() appelle
+  modifyOutgoingDamage() puis
+  onDamageDealt() (bonus du joueur).
+end note
+
+note bottom of StatsDecorator
+  <b>Decorator</b>
+  Un bonus de stats enveloppe les stats
+  actuelles : new DamageBonus(stats).
+  Les bonus s'empilent.
+end note
+@enduml

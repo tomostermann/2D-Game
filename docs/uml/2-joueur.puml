@@ -1,0 +1,144 @@
+@startuml 2-joueur
+!include _style.iuml
+title Hallowed Blades - UML v1 (2/3) : joueur, compétences, inputs, bonus
+
+abstract class GameCharacter
+abstract class Player {
+  + {static} HITBOX_SIZE : float
+  # input : InputController
+  # primarySkill : Skill
+  # secondarySkill : Skill
+  - bonuses : List<Bonus>
+  - attackCooldown : float
+  + attack() : boolean
+  + getAttackArea() : Rectangle
+  # updateBehavior(delta : float)
+  # move(direction : Vector2, delta : float)
+  + addBonus(bonus : Bonus)
+  + isMoving() : boolean
+  + isAttacking() : boolean
+}
+class Warrior {
+  + {static} BASE_STATS : Stats
+}
+class Assassin {
+  + {static} BASE_STATS : Stats
+}
+enum PlayerClass {
+  WARRIOR
+  ASSASSIN
+}
+class PlayerFactory {
+  + {static} create(c : PlayerClass, x : float, y : float) : Player
+}
+
+interface Skill {
+  + getName() : String
+  + activate(user : Player) : boolean
+  + update(delta : float)
+  + isReady() : boolean
+  + getCooldown() : float
+  + getRemainingCooldown() : float
+}
+class ChargeSkill <<prévu>>
+class WhirlwindSkill <<prévu>>
+class ShurikenSkill <<prévu>>
+class ShurikenCircleSkill <<prévu>>
+
+interface InputController {
+  + update()
+  + getMoveDirection() : Vector2
+  + getAimDirection(playerPos : Vector2) : Vector2
+  + isPressed(a : GameAction) : boolean
+  + isJustPressed(a : GameAction) : boolean
+}
+class KeyboardMouseController
+class GamepadController <<prévu>>
+enum GameAction {
+  MOVE_UP, MOVE_DOWN, MOVE_LEFT, MOVE_RIGHT
+  ATTACK, SKILL_PRIMARY, SKILL_SECONDARY
+  PAUSE, CONFIRM, BACK
+  DEBUG_KILL_BOSS, DEBUG_DIE
+}
+class Settings {
+  - controlMode : ControlMode
+  - difficulty : Difficulty
+  - keyBindings : Map<GameAction, Integer>
+  + getKey(a : GameAction) : int
+}
+
+interface Bonus {
+  + apply(player : Player)
+  + modifyOutgoingDamage(p, target, damage) : float
+  + onDamageDealt(p, target, dealt)
+  + onLethalDamage(p : Player) : boolean
+}
+enum BonusRarity {
+  STAT (80 %)
+  SPECIAL (20 %)
+}
+class BonusFactory {
+  + rollChoices(count : int, p : Player) : List<Bonus>
+}
+class RunState {
+  - playerClass : PlayerClass
+  - stageNumber : int
+  + nextStage()
+  + isFinalStage() : boolean
+}
+class StatBonus <<prévu>>
+class LifeSteal <<prévu>>
+class Execution <<prévu>>
+class SecondChance <<prévu>>
+
+GameCharacter <|-- Player
+Player <|-- Warrior
+Player <|-- Assassin
+Player --> PlayerClass
+PlayerFactory ..> Player : crée
+
+Player o-- "0..2" Skill
+Skill <|.. ChargeSkill
+Skill <|.. WhirlwindSkill
+Skill <|.. ShurikenSkill
+Skill <|.. ShurikenCircleSkill
+
+Player --> "1" InputController
+InputController <|.. KeyboardMouseController
+InputController <|.. GamepadController
+InputController ..> GameAction
+KeyboardMouseController --> Settings
+
+Player o-- "*" Bonus
+Bonus --> BonusRarity
+Bonus <|.. StatBonus
+Bonus <|.. LifeSteal
+Bonus <|.. Execution
+Bonus <|.. SecondChance
+BonusFactory ..> Bonus : crée
+RunState --> "1" Player
+
+note right of Skill
+  <b>Strategy</b>
+  Le joueur déclenche ses compétences
+  sans savoir comment elles marchent.
+end note
+note right of InputController
+  <b>Strategy</b>
+  Clavier/souris ou manette,
+  interchangeables pendant la partie.
+end note
+note top of PlayerFactory
+  <b>Factory</b>
+end note
+note bottom of BonusFactory
+  <b>Factory</b>
+  3 bonus tirés : 80 % stats, 20 % spéciaux.
+end note
+note bottom of Bonus
+  Les spéciaux redéfinissent les hooks :
+  Exécution -> modifyOutgoingDamage
+  Vol de vie -> onDamageDealt
+  Seconde chance -> onLethalDamage
+end note
+@enduml

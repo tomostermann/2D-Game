@@ -1,0 +1,110 @@
+@startuml 3-systemes
+!include _style.iuml
+title Hallowed Blades - UML v1 (3/3) : monde, événements, IA, écrans
+
+abstract class Entity
+abstract class Enemy
+
+interface GameWorld {
+  + getPlayer() : Player
+  + addEntity(e : Entity)
+  + findTargetsInArea(area, team) : List<GameCharacter>
+  + findTargetsInRadius(center, r, team) : List<GameCharacter>
+  + collidesWithMap(bounds : Rectangle) : boolean
+  + getEventBus() : EventBus
+}
+class GameStage <<prévu>>
+class DummyWorld
+class Camp <<prévu>>
+class BossGate <<prévu>>
+class StageManager <<prévu>>
+
+interface GameEvent
+interface "EventListener<T>" as EventListener {
+  + onEvent(event : T)
+}
+class EventBus {
+  + subscribe(type, listener)
+  + unsubscribe(type, listener)
+  + publish(event : GameEvent)
+}
+class CampClearedEvent <<record>>
+class PlayerDiedEvent <<record>>
+class BossKilledEvent <<record>>
+class PlayerAttackedEvent <<record>>
+
+interface EnemyState <<prévu>>
+class IdleState <<prévu>>
+class ChaseState <<prévu>>
+class AttackState <<prévu>>
+class EnemyFactory <<prévu>>
+
+class HallowedBlades {
+  - settings : Settings
+  - eventBus : EventBus
+  - screens : GameStateManager
+}
+class GameStateManager {
+  - factories : Map<ScreenType, Supplier<Screen>>
+  + register(type, factory)
+  + goTo(type : ScreenType)
+}
+enum ScreenType {
+  MAIN_MENU
+  CLASS_SELECT
+  OPTIONS
+  GAME
+  END
+}
+class GameScreen
+class GameAssets {
+  + queueAll()
+  + getAnimation(character, anim, dir, frameDuration)
+}
+
+Entity --> GameWorld : world
+GameWorld <|.. GameStage
+GameWorld <|.. DummyWorld
+GameWorld --> EventBus
+GameStage *-- "2..3" Camp
+GameStage *-- "1" BossGate
+StageManager --> GameStage
+
+EventBus o-- "*" EventListener
+EventBus ..> GameEvent
+GameEvent <|.. CampClearedEvent
+GameEvent <|.. PlayerDiedEvent
+GameEvent <|.. BossKilledEvent
+GameEvent <|.. PlayerAttackedEvent
+
+Enemy --> EnemyState
+EnemyState <|.. IdleState
+EnemyState <|.. ChaseState
+EnemyState <|.. AttackState
+EnemyFactory ..> Enemy : crée
+
+HallowedBlades *-- GameStateManager
+HallowedBlades *-- EventBus
+GameStateManager --> ScreenType
+GameStateManager ..> GameScreen : affiche
+GameScreen ..> GameAssets
+
+note right of EventBus
+  <b>Observer</b>
+  Celui qui publie ne connaît pas
+  ceux qui écoutent : camp vidé -> écran
+  de bonus, mort -> game over,
+  attaque du joueur -> le Loup saute.
+end note
+note right of EnemyState
+  <b>State</b>
+  IA : Idle -> Chase -> Attack
+end note
+note bottom of GameStateManager
+  <b>State</b>
+  Un écran = un état.
+end note
+note bottom of EnemyFactory
+  <b>Factory</b>
+end note
+@enduml
