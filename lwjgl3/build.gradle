@@ -64,6 +64,18 @@ run {
   if (os.contains('mac')) jvmArgs += "-XstartOnFirstThread"
 }
 
+// ./gradlew sandbox -> opens the test window (player, dummies, debug drawings), not the real game.
+tasks.register('sandbox', JavaExec) {
+  group = 'application'
+  description = 'Opens the sandbox window to test the player.'
+  mainClass = 'com.hallowedblades.lwjgl3.SandboxLauncher'
+  classpath = sourceSets.main.runtimeClasspath
+  workingDir = rootProject.file('assets').path
+  jvmArgs += "--enable-native-access=ALL-UNNAMED"
+  jvmArgs += "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED"
+  if (os.contains('mac')) jvmArgs += "-XstartOnFirstThread"
+}
+
 jar {
 // sets the name of the .jar file this produces to the name of the game or app, with the version after.
   archiveFileName.set("${appName}-${projectVersion}.jar")
