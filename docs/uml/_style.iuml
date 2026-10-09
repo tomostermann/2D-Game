@@ -1,0 +1,21 @@
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Helvetica
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+  BackgroundColor<<prévu>> #EEEEEE
+  BorderColor<<prévu>> #9A9A9A
+  FontColor<<prévu>> #777777
+}
+skinparam note {
+  BackgroundColor #FFF6D5
+  BorderColor #C9A227
+}
+legend bottom right
+  Gris <<prévu>> : prévu, pas encore codé.
+  Jaune : design pattern.
+endlegend
