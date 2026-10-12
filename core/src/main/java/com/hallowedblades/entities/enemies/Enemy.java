@@ -10,9 +10,6 @@ import com.hallowedblades.entities.player.Player;
 
 public abstract class Enemy extends GameCharacter {
 
-    private static final float DETECTION_RADIUS = 80f;
-    private static final float ATTACK_RANGE = 20f;
-
     private EnemyState state = new IdleState();
     private Vector2 home;
     private float attackCooldown = 0f;
@@ -28,6 +25,18 @@ public abstract class Enemy extends GameCharacter {
         state = state.update(this, delta);
     }
 
+    protected float getDetectionRadius() {
+        return 80f;
+    }
+
+    protected float getAttackRange() {
+        return 20f;
+    }
+
+    protected void performAttack(Player target) {
+        dealDamage(target, getStats().getDamage());
+    }
+
     public Player getTarget() {
         if (world == null) {
             return null;
@@ -36,11 +45,11 @@ public abstract class Enemy extends GameCharacter {
     }
 
     public boolean canSeeTarget() {
-        return isTargetCloserThan(DETECTION_RADIUS);
+        return isTargetCloserThan(getDetectionRadius());
     }
 
     public boolean isTargetInAttackRange() {
-        return isTargetCloserThan(ATTACK_RANGE);
+        return isTargetCloserThan(getAttackRange());
     }
 
     private boolean isTargetCloserThan(float distance) {
@@ -70,7 +79,7 @@ public abstract class Enemy extends GameCharacter {
         if (attackCooldown > 0) {
             return;
         }
-        dealDamage(getTarget(), getStats().getDamage());
+        performAttack(getTarget());
         attackCooldown = 1f / getStats().getAttackSpeed();
     }
 

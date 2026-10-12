@@ -9,9 +9,13 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.hallowedblades.engine.GameConfig;
+import com.hallowedblades.entities.Entity;
+import com.hallowedblades.entities.enemies.Ghost;
+import com.hallowedblades.entities.enemies.Skeleton;
 import com.hallowedblades.entities.player.Player;
 import com.hallowedblades.entities.player.PlayerClass;
 import com.hallowedblades.entities.player.PlayerFactory;
+import com.hallowedblades.entities.projectiles.GhostBolt;
 import com.hallowedblades.events.EventBus;
 import com.hallowedblades.input.KeyboardMouseController;
 import com.hallowedblades.settings.Settings;
@@ -45,7 +49,13 @@ public class GameScreen extends ScreenAdapter {
         player.setInput(input);
         stage.setPlayer(player);
 
-        cameraController.follow(player.getPosition());}
+        Vector2 camp = stage.getZoneCenter("camp1");
+        stage.addEntity(new Skeleton(camp.x - 20, camp.y));
+        stage.addEntity(new Skeleton(camp.x + 20, camp.y));
+        stage.addEntity(new Ghost(camp.x, camp.y + 30));
+
+        cameraController.follow(player.getPosition());
+    }
 
     @Override
     public void render(float delta) {
@@ -76,9 +86,19 @@ public class GameScreen extends ScreenAdapter {
 
         shapes.setProjectionMatrix(cameraController.getCamera().combined);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.setColor(1f, 0.2f, 0.2f, 1f);
-        Rectangle body = player.getBounds();
-        shapes.rect(body.x, body.y, body.width, body.height);
+        for (Entity entity : stage.getEntities()) {
+            if (entity instanceof Skeleton) {
+                shapes.setColor(0.9f, 0.9f, 0.9f, 1f);
+            } else if (entity instanceof Ghost) {
+                shapes.setColor(0.5f, 0.8f, 1f, 1f);
+            } else if (entity instanceof GhostBolt) {
+                shapes.setColor(0.7f, 0.3f, 1f, 1f);
+            } else {
+                shapes.setColor(1f, 0.2f, 0.2f, 1f);
+            }
+            Rectangle body = entity.getBounds();
+            shapes.rect(body.x, body.y, body.width, body.height);
+        }
         shapes.end();
     }
 
