@@ -44,8 +44,7 @@ public class GameStage implements GameWorld {
             if (object instanceof RectangleMapObject) {
                 RectangleMapObject rectangleObject = (RectangleMapObject) object;
                 obstacles.add(rectangleObject.getRectangle());
-            }
-        }
+            }}
     }
 
     private void loadSpawnPoint() {
@@ -126,7 +125,6 @@ public class GameStage implements GameWorld {
         GameCharacter character = (GameCharacter) entity;
         return character.getTeam() == team && !character.isDead();
     }
-
     @Override
     public EventBus getEventBus() {
         return eventBus;
@@ -150,5 +148,15 @@ public class GameStage implements GameWorld {
 
     public Vector2 getSpawnPoint() {
         return spawnPoint;
+    }
+
+    public Vector2 getZoneCenter(String name) {
+        MapObject zone = map.getLayers().get("objets").getObjects().get(name);
+        Rectangle rectangle = ((RectangleMapObject) zone).getRectangle();
+        return new Vector2(rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2);
+    }
+
+    public List<Entity> getEntities() {
+        return entities;
     }
 }
