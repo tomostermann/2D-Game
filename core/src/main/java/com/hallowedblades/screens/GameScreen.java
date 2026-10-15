@@ -21,6 +21,8 @@ import com.hallowedblades.input.KeyboardMouseController;
 import com.hallowedblades.settings.Settings;
 import com.hallowedblades.world.CameraController;
 import com.hallowedblades.world.GameStage;
+import com.hallowedblades.entities.enemies.ExplodingPumpkin;
+import com.hallowedblades.entities.enemies.Wolf;
 
 public class GameScreen extends ScreenAdapter {
     private boolean paused = false;
@@ -53,6 +55,16 @@ public class GameScreen extends ScreenAdapter {
         stage.addEntity(new Skeleton(camp.x - 20, camp.y));
         stage.addEntity(new Skeleton(camp.x + 20, camp.y));
         stage.addEntity(new Ghost(camp.x, camp.y + 30));
+
+        Vector2 camp2 = stage.getZoneCenter("camp2");
+        stage.addEntity(new Wolf(camp2.x - 20, camp2.y));
+        stage.addEntity(new Wolf(camp2.x + 20, camp2.y));
+
+        Vector2 camp3 = stage.getZoneCenter("camp3");
+        stage.addEntity(new ExplodingPumpkin(camp3.x - 20, camp3.y));
+        stage.addEntity(new ExplodingPumpkin(camp3.x + 20, camp3.y));
+        stage.addEntity(new Wolf(camp3.x, camp3.y + 30));
+
 
         cameraController.follow(player.getPosition());
     }
@@ -93,6 +105,10 @@ public class GameScreen extends ScreenAdapter {
                 shapes.setColor(0.5f, 0.8f, 1f, 1f);
             } else if (entity instanceof GhostBolt) {
                 shapes.setColor(0.7f, 0.3f, 1f, 1f);
+            } else if (entity instanceof Wolf) {
+                shapes.setColor(0.5f, 0.5f, 0.5f, 1f);
+            } else if (entity instanceof ExplodingPumpkin) {
+                shapes.setColor(1f, 0.55f, 0f, 1f);
             } else {
                 shapes.setColor(1f, 0.2f, 0.2f, 1f);
             }
