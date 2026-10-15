@@ -113,6 +113,18 @@ class ShurikenSkillTest {
     }
 
     @Test
+    void closeEnemyTouchedByAllShurikensTakesOneHitPerWay() {
+        DummyEnemy close = enemyAt(118, 100);
+
+        assassin.usePrimarySkill();
+        play(0.2f);
+        assertEquals(ENEMY_HEALTH - HIT_DAMAGE, close.getHealth(), EPSILON);
+
+        play(1.8f);
+        assertEquals(ENEMY_HEALTH - 2 * HIT_DAMAGE, close.getHealth(), EPSILON);
+    }
+
+    @Test
     void slowLastsOneSecondAndDefenseDownThreeSeconds() {
         DummyEnemy enemy = enemyAt(140, 100);
         assassin.usePrimarySkill();

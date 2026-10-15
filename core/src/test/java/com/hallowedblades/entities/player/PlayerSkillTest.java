@@ -63,10 +63,13 @@ class PlayerSkillTest {
 
     @Test
     void noSkillMeansNothingHappens() {
-        Player assassin = new Assassin(0, 0);
+        Player noSkills = new Player(0, 0, Player.HITBOX_SIZE, Player.HITBOX_SIZE, Warrior.BASE_STATS,
+            PlayerClass.WARRIOR) {
+        };
 
-        assertNull(assassin.getSecondarySkill());
-        assertFalse(assassin.useSecondarySkill());
+        assertNull(noSkills.getSecondarySkill());
+        assertFalse(noSkills.usePrimarySkill());
+        assertFalse(noSkills.useSecondarySkill());
     }
 
     @Test

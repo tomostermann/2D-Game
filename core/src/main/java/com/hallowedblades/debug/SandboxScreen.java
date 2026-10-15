@@ -20,6 +20,7 @@ import com.hallowedblades.engine.GameConfig;
 import com.hallowedblades.entities.Direction;
 import com.hallowedblades.entities.Entity;
 import com.hallowedblades.entities.GameCharacter;
+import com.hallowedblades.entities.effects.StatusEffectType;
 import com.hallowedblades.entities.player.Player;
 import com.hallowedblades.entities.player.PlayerClass;
 import com.hallowedblades.entities.player.PlayerFactory;
@@ -29,6 +30,7 @@ import com.hallowedblades.events.PlayerAttackedEvent;
 import com.hallowedblades.input.GameAction;
 import com.hallowedblades.input.KeyboardMouseController;
 import com.hallowedblades.settings.Settings;
+import com.hallowedblades.skills.ShurikenCircleSkill;
 import com.hallowedblades.skills.Skill;
 import com.hallowedblades.skills.WhirlwindSkill;
 
@@ -157,9 +159,11 @@ public class SandboxScreen extends ScreenAdapter {
                 drawFrame(animation("skeleton", "idle", Direction.DOWN), enemy, 0f);
             }
         }
+        batch.setColor(1f, 1f, 1f, player.hasEffect(StatusEffectType.INVISIBLE) ? 0.35f : 1f);
         String anim = player.isAttacking() ? "attack" : player.isMoving() ? "walk" : "idle";
         String name = player.getPlayerClass().name().toLowerCase();
         drawFrame(animation(name, anim, Direction.fromVector(player.getFacing())), player, time);
+        batch.setColor(Color.WHITE);
         batch.end();
         drawProjectiles();
     }
@@ -204,6 +208,10 @@ public class SandboxScreen extends ScreenAdapter {
         if (player.getSecondarySkill() instanceof WhirlwindSkill whirlwind && whirlwind.isSpinning()) {
             shapes.setColor(Color.CYAN);
             shapes.circle(player.getPosition().x, player.getPosition().y, WhirlwindSkill.RADIUS, 24);
+        }
+        if (player.getSecondarySkill() instanceof ShurikenCircleSkill circle && circle.isOpen()) {
+            shapes.setColor(Color.VIOLET);
+            shapes.circle(circle.getCenter().x, circle.getCenter().y, ShurikenCircleSkill.RADIUS, 32);
         }
         Vector2 mouse = viewport.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY()));
         shapes.setColor(Color.GOLD);
