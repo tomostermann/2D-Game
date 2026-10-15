@@ -29,6 +29,7 @@ import com.hallowedblades.input.GameAction;
 import com.hallowedblades.input.KeyboardMouseController;
 import com.hallowedblades.settings.Settings;
 import com.hallowedblades.skills.Skill;
+import com.hallowedblades.skills.WhirlwindSkill;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -183,6 +184,10 @@ public class SandboxScreen extends ScreenAdapter {
         Rectangle attack = player.getAttackArea();
         shapes.setColor(player.isAttacking() ? Color.RED : Color.FIREBRICK);
         shapes.rect(attack.x, attack.y, attack.width, attack.height);
+        if (player.getSecondarySkill() instanceof WhirlwindSkill whirlwind && whirlwind.isSpinning()) {
+            shapes.setColor(Color.CYAN);
+            shapes.circle(player.getPosition().x, player.getPosition().y, WhirlwindSkill.RADIUS, 24);
+        }
         Vector2 mouse = viewport.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY()));
         shapes.setColor(Color.GOLD);
         shapes.line(player.getPosition(), mouse);
