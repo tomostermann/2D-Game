@@ -30,6 +30,33 @@ public interface Bonus {
     void apply(Player player);
 
     /**
+     * @return true for a bonus used right away and not kept in the active bonuses (the heal)
+     */
+    default boolean isInstant() {
+        return false;
+    }
+
+    /**
+     * Tells the factory whether this bonus can be proposed now. By default a stat bonus can always
+     * be offered and a special bonus only if the player does not already have it (Second chance
+     * is therefore never offered twice).
+     *
+     * @param player player who will choose
+     * @return true if the bonus can be in the next choice
+     */
+    default boolean canBeOfferedTo(Player player) {
+        if (getRarity() != BonusRarity.SPECIAL) {
+            return true;
+        }
+        for (Bonus owned : player.getBonuses()) {
+            if (owned.getClass() == getClass()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * Changes the damage of every hit of the player. Used by Execution.
      *
      * @param player player attacking
