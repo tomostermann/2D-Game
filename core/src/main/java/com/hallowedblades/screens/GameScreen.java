@@ -1,7 +1,10 @@
 package com.hallowedblades.screens;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
@@ -27,6 +30,7 @@ import com.hallowedblades.entities.enemies.EnemyFactory;
 import com.hallowedblades.entities.enemies.EnemyType;
 import com.hallowedblades.events.CampClearedEvent;
 import com.hallowedblades.world.Camp;
+import com.hallowedblades.ui.Hud;
 import com.hallowedblades.entities.boss.PumpkinBoss;
 import com.hallowedblades.events.BossKilledEvent;
 
@@ -40,6 +44,9 @@ public class GameScreen extends ScreenAdapter {
     private ShapeRenderer shapes;
     private KeyboardMouseController input;
     private Player player;
+    private SpriteBatch batch;
+    private BitmapFont font;
+    private Hud hud;
     private PumpkinBoss boss;
 
     @Override
@@ -47,7 +54,8 @@ public class GameScreen extends ScreenAdapter {
         stage = new GameStage("maps/map.tmx", new EventBus());
 
         cameraController = new CameraController(stage.getWidth(), stage.getHeight());
-        viewport = new FitViewport(GameConfig.VIEWPORT_WIDTH, GameConfig.VIEWPORT_HEIGHT, cameraController.getCamera());
+        viewport = new FitViewport(GameConfig.VIEWPORT_WIDTH, GameConfig.VIEWPORT_HEIGHT,
+                cameraController.getCamera());
 
         mapRenderer = new OrthogonalTiledMapRenderer(stage.getMap());
         shapes = new ShapeRenderer();
@@ -86,11 +94,15 @@ public class GameScreen extends ScreenAdapter {
         boss = new PumpkinBoss(arena.x, arena.y);
         stage.addEntity(boss);
 
-        stage.getEventBus().subscribe(CampClearedEvent.class, event ->
-            Gdx.app.log("GameScreen", "Camp vaincu : " + event.campsCleared() + "/" + event.totalCamps()));
-        stage.getEventBus().subscribe(BossKilledEvent.class, event ->
-            Gdx.app.log("GameScreen", "Boss vaincu !"));
+        stage.getEventBus().subscribe(CampClearedEvent.class, event -> Gdx.app.log("GameScreen",
+                "Camp vaincu : " + event.campsCleared() + "/" + event.totalCamps()));
+        stage.getEventBus().subscribe(BossKilledEvent.class,
+                event -> Gdx.app.log("GameScreen", "Boss vaincu !"));
 
+
+        batch = new SpriteBatch();
+        font = new BitmapFont();
+        hud = new Hud(player, stage.getEventBus(), stage.getCamps().size());
 
         cameraController.follow(player.getPosition());
     }
@@ -150,6 +162,8 @@ public class GameScreen extends ScreenAdapter {
         }
         drawBossHealth();
         shapes.end();
+
+        hud.draw(batch, shapes, font);
     }
 
     private void drawBossHealth() {
@@ -169,6 +183,7 @@ public class GameScreen extends ScreenAdapter {
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height);
+        hud.resize(width, height);
     }
 
     @Override
@@ -176,5 +191,7 @@ public class GameScreen extends ScreenAdapter {
         mapRenderer.dispose();
         stage.getMap().dispose();
         shapes.dispose();
+        batch.dispose();
+        font.dispose();
     }
 }
