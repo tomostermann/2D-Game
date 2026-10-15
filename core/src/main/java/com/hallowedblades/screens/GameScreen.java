@@ -132,6 +132,11 @@ public class GameScreen extends ScreenAdapter {
             Rectangle body = entity.getBounds();
             shapes.rect(body.x, body.y, body.width, body.height);
         }
+        if (!stage.getBossGate().isOpen()) {
+            Rectangle gate = stage.getBossGate().getBounds();
+            shapes.setColor(0.6f, 0.1f, 0.1f, 1f);
+            shapes.rect(gate.x, gate.y, gate.width, gate.height);
+        }
         shapes.end();
     }
 

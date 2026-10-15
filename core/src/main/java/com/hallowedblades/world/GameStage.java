@@ -30,6 +30,7 @@ public class GameStage implements GameWorld {
 
     private List<Camp> camps = new ArrayList<>();
     private int campsCleared = 0;
+    private BossGate bossGate;
 
     public GameStage(String mapPath, EventBus eventBus) {
         this.eventBus = eventBus;
@@ -42,6 +43,7 @@ public class GameStage implements GameWorld {
 
         loadObstacles();
         loadSpawnPoint();
+        loadBossGate();
     }
 
     private void loadObstacles() {
@@ -60,6 +62,12 @@ public class GameStage implements GameWorld {
         } else {
             spawnPoint = new Vector2(mapBounds.width / 2, mapBounds.height / 2);
         }
+    }
+
+    private void loadBossGate() {
+        MapObject gate = map.getLayers().get("objets").getObjects().get("boss_gate");
+        Rectangle rect = ((RectangleMapObject) gate).getRectangle();
+        bossGate = new BossGate(rect, eventBus);
     }
 
     public void setPlayer(Player player) {
@@ -107,6 +115,9 @@ public class GameStage implements GameWorld {
     @Override
     public boolean collidesWithMap(Rectangle bounds) {
         if (!mapBounds.contains(bounds)) {
+            return true;
+        }
+        if (bossGate.blocks(bounds)) {
             return true;
         }
         for (Rectangle obstacle : obstacles) {
@@ -184,5 +195,9 @@ public class GameStage implements GameWorld {
 
     public List<Camp> getCamps() {
         return camps;
+    }
+
+    public BossGate getBossGate() {
+        return bossGate;
     }
 }
