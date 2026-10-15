@@ -15,7 +15,11 @@ public class PumpkinBoss extends Boss {
     private int attackCount = 0;
 
     public PumpkinBoss(float x, float y) {
-        super(x, y, 28f, 28f, BASE_STATS, 1);
+        this(x, y, 1);
+    }
+
+    public PumpkinBoss(float x, float y, int stageNumber) {
+        super(x, y, 28f, 28f, BASE_STATS, stageNumber);
     }
 
     @Override

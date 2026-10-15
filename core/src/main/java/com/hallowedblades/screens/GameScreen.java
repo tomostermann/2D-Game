@@ -26,13 +26,12 @@ import com.hallowedblades.world.CameraController;
 import com.hallowedblades.world.GameStage;
 import com.hallowedblades.entities.enemies.ExplodingPumpkin;
 import com.hallowedblades.entities.enemies.Wolf;
-import com.hallowedblades.entities.enemies.EnemyFactory;
-import com.hallowedblades.entities.enemies.EnemyType;
 import com.hallowedblades.events.CampClearedEvent;
-import com.hallowedblades.world.Camp;
 import com.hallowedblades.ui.Hud;
 import com.hallowedblades.entities.boss.PumpkinBoss;
 import com.hallowedblades.events.BossKilledEvent;
+import com.hallowedblades.bonus.RunState;
+import com.hallowedblades.world.StageManager;
 
 public class GameScreen extends ScreenAdapter {
     private boolean paused = false;
@@ -49,9 +48,16 @@ public class GameScreen extends ScreenAdapter {
     private Hud hud;
     private PumpkinBoss boss;
 
+    private RunState run;
+    private StageManager stageManager;
+    private boolean nextStageReady = false;
+
     @Override
     public void show() {
-        stage = new GameStage("maps/map.tmx", new EventBus());
+        run = new RunState(PlayerClass.WARRIOR);
+        stageManager = new StageManager(run);
+        stage = stageManager.createStage(new EventBus());
+        boss = stageManager.getBoss();
 
         cameraController = new CameraController(stage.getWidth(), stage.getHeight());
         viewport = new FitViewport(GameConfig.VIEWPORT_WIDTH, GameConfig.VIEWPORT_HEIGHT,
@@ -62,49 +68,52 @@ public class GameScreen extends ScreenAdapter {
 
         input = new KeyboardMouseController(new Settings(), viewport);
         Vector2 spawn = stage.getSpawnPoint();
-        player = PlayerFactory.create(PlayerClass.WARRIOR, spawn.x, spawn.y);
+        player = PlayerFactory.create(run.getPlayerClass(), spawn.x, spawn.y);
         player.setInput(input);
+        run.setPlayer(player);
         stage.setPlayer(player);
-
-        Vector2 c1 = stage.getZoneCenter("camp1");
-        Camp camp1 = new Camp("camp1");
-        camp1.addEnemy(EnemyFactory.create(EnemyType.SKELETON, c1.x - 20, c1.y));
-        camp1.addEnemy(EnemyFactory.create(EnemyType.SKELETON, c1.x + 20, c1.y));
-        camp1.addEnemy(EnemyFactory.create(EnemyType.GHOST, c1.x, c1.y + 30));
-        stage.addCamp(camp1);
-
-        Vector2 c2 = stage.getZoneCenter("camp2");
-        Camp camp2 = new Camp("camp2");
-        camp2.addEnemy(EnemyFactory.create(EnemyType.WOLF, c2.x - 20, c2.y));
-        camp2.addEnemy(EnemyFactory.create(EnemyType.WOLF, c2.x + 20, c2.y));
-        camp2.addEnemy(EnemyFactory.create(EnemyType.SKELETON, c2.x, c2.y - 30));
-        camp2.addEnemy(EnemyFactory.create(EnemyType.PUMPKIN, c2.x, c2.y + 30));
-        stage.addCamp(camp2);
-
-        Vector2 c3 = stage.getZoneCenter("camp3");
-        Camp camp3 = new Camp("camp3");
-        camp3.addEnemy(EnemyFactory.create(EnemyType.WOLF, c3.x - 30, c3.y));
-        camp3.addEnemy(EnemyFactory.create(EnemyType.GHOST, c3.x + 30, c3.y));
-        camp3.addEnemy(EnemyFactory.create(EnemyType.SKELETON, c3.x, c3.y - 30));
-        camp3.addEnemy(EnemyFactory.create(EnemyType.PUMPKIN, c3.x - 20, c3.y + 30));
-        camp3.addEnemy(EnemyFactory.create(EnemyType.PUMPKIN, c3.x + 20, c3.y + 30));
-        stage.addCamp(camp3);
-
-        Vector2 arena = stage.getZoneCenter("boss_arena");
-        boss = new PumpkinBoss(arena.x, arena.y);
-        stage.addEntity(boss);
-
-        stage.getEventBus().subscribe(CampClearedEvent.class, event -> Gdx.app.log("GameScreen",
-                "Camp vaincu : " + event.campsCleared() + "/" + event.totalCamps()));
-        stage.getEventBus().subscribe(BossKilledEvent.class,
-                event -> Gdx.app.log("GameScreen", "Boss vaincu !"));
-
 
         batch = new SpriteBatch();
         font = new BitmapFont();
-        hud = new Hud(player, stage.getEventBus(), stage.getCamps().size());
+        listenToEvents();
+
 
         cameraController.follow(player.getPosition());
+    }
+
+    private void listenToEvents() {
+        stage.getEventBus().subscribe(CampClearedEvent.class, event -> Gdx.app.log("GameScreen",
+                "Camp vaincu : " + event.campsCleared() + "/" + event.totalCamps()));
+        stage.getEventBus().subscribe(BossKilledEvent.class, event -> onBossKilled(event));
+
+        hud = new Hud(player, stage.getEventBus(), stage.getCamps().size());
+        hud.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+    }
+
+    private void onBossKilled(BossKilledEvent event) {
+        if (event.finalBoss()) {
+            Gdx.app.log("GameScreen", "Victoire !");
+        } else {
+            Gdx.app.log("GameScreen", "Boss vaincu ! Stage suivant");
+            nextStageReady = true;
+        }
+    }
+
+    private void goToNextStage() {
+        nextStageReady = false;
+        run.nextStage();
+        stage.getMap().dispose();
+
+        stage = stageManager.createStage(new EventBus());
+        boss = stageManager.getBoss();
+        mapRenderer.setMap(stage.getMap());
+
+        Vector2 spawn = stage.getSpawnPoint();
+        player.getPosition().set(spawn);
+        player.heal(player.getMaxHealth());
+        stage.setPlayer(player);
+
+        listenToEvents();
     }
 
     @Override
@@ -125,6 +134,9 @@ public class GameScreen extends ScreenAdapter {
         input.update();
         stage.update(delta);
         cameraController.follow(player.getPosition());
+        if (nextStageReady) {
+            goToNextStage();
+        }
     }
 
     private void draw() {

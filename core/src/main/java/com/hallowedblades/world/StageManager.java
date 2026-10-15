@@ -1,0 +1,68 @@
+package com.hallowedblades.world;
+import com.badlogic.gdx.math.Vector2;
+import com.hallowedblades.bonus.RunState;
+import com.hallowedblades.entities.boss.PumpkinBoss;
+import com.hallowedblades.entities.enemies.Enemy;
+import com.hallowedblades.entities.enemies.EnemyFactory;
+import com.hallowedblades.entities.enemies.EnemyType;
+import com.hallowedblades.events.EventBus;
+
+public class StageManager {
+
+    public static final float DIFFICULTY_PER_STAGE = 0.5f;
+
+    private RunState run;
+    private PumpkinBoss boss;
+
+    public StageManager(RunState run) {
+        this.run = run;
+    }
+
+    public GameStage createStage(EventBus eventBus) {
+        GameStage stage = new GameStage("maps/map.tmx", eventBus);
+
+        EnemyType[] camp1 = {EnemyType.SKELETON, EnemyType.SKELETON, EnemyType.GHOST};
+        EnemyType[] camp2 = {EnemyType.WOLF, EnemyType.WOLF, EnemyType.SKELETON, EnemyType.PUMPKIN};
+        EnemyType[] camp3 = {EnemyType.WOLF, EnemyType.GHOST, EnemyType.SKELETON, EnemyType.PUMPKIN, EnemyType.PUMPKIN};
+        addCamp(stage, "camp1", camp1);
+        addCamp(stage, "camp2", camp2);
+        addCamp(stage, "camp3", camp3);
+
+        Vector2 arena = stage.getZoneCenter("boss_arena");
+        boss = new PumpkinBoss(arena.x, arena.y, run.getStageNumber());
+        makeStronger(boss);
+        stage.addEntity(boss);
+
+        return stage;
+    }
+
+    private void addCamp(GameStage stage, String name, EnemyType[] types) {
+        Vector2 center = stage.getZoneCenter(name);
+        Camp camp = new Camp(name);
+        int count = types.length + getExtraEnemies();
+        for (int i = 0; i < count; i++) {
+            Vector2 offset = new Vector2(30, 0).rotateDeg(i * 360f / count);
+            Enemy enemy = EnemyFactory.create(types[i % types.length], center.x + offset.x, center.y + offset.y);
+            makeStronger(enemy);
+            camp.addEnemy(enemy);
+        }
+        stage.addCamp(camp);
+    }
+
+    private void makeStronger(Enemy enemy) {
+        enemy.setStats(new DifficultyStats(enemy.getStats(), getDifficulty()));
+        enemy.heal(enemy.getMaxHealth());
+    }
+
+    public float getDifficulty() {
+        return 1f + (run.getStageNumber() - 1) * DIFFICULTY_PER_STAGE;
+    }
+
+    public int getExtraEnemies() {
+        return run.getStageNumber() - 1;
+    }
+
+    public PumpkinBoss getBoss() {
+        return boss;
+    }
+}
