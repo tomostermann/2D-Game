@@ -1,5 +1,4 @@
 package com.hallowedblades.entities.enemies;
-
 import com.badlogic.gdx.math.Vector2;
 import com.hallowedblades.ai.EnemyState;
 import com.hallowedblades.ai.IdleState;
@@ -30,6 +29,10 @@ public abstract class Enemy extends GameCharacter {
 
     protected float getAttackRange() {
         return 20f;
+    }
+
+    protected float getAttackDelay() {
+        return 1f / getStats().getAttackSpeed();
     }
 
     protected void performAttack(Player target) {
@@ -79,7 +82,7 @@ public abstract class Enemy extends GameCharacter {
             return;
         }
         performAttack(getTarget());
-        attackCooldown = 1f / getStats().getAttackSpeed();
+        attackCooldown = getAttackDelay();
     }
 
     public boolean isAtHome() {
