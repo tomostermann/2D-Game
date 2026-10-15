@@ -1,0 +1,86 @@
+package com.hallowedblades.entities.projectiles;
+
+import com.badlogic.gdx.math.Vector2;
+import com.hallowedblades.entities.GameCharacter;
+import com.hallowedblades.entities.effects.StatusEffect;
+import com.hallowedblades.entities.effects.StatusEffectType;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Boomerang shuriken: flies straight for {@link #MAX_DISTANCE}, then comes back to its owner. Each
+ * enemy can be hit once on the way out and once on the way back. A hit slows the target for 1
+ * second and lowers its defense for 3 seconds. A wall makes it come back early.
+ */
+public class Shuriken extends Projectile {
+
+    public static final float SIZE = 6f;
+    public static final float SPEED = 160f;
+    public static final float MAX_DISTANCE = 64f;
+    public static final float CATCH_DISTANCE = 6f;
+    public static final float MAX_LIFETIME = 3f;
+    public static final float SLOW = 0.5f;
+    public static final float SLOW_DURATION = 1f;
+    public static final float DEFENSE_DOWN = 0.3f;
+    public static final float DEFENSE_DOWN_DURATION = 3f;
+
+    private final Vector2 start;
+    private final Set<GameCharacter> alreadyHit = new HashSet<>();
+    private boolean returning;
+    private float lifetime;
+
+    public Shuriken(float x, float y, GameCharacter owner, Vector2 direction, float damage) {
+        super(x, y, SIZE, SIZE, owner, new Vector2(direction).nor().scl(SPEED), damage);
+        this.start = new Vector2(x, y);
+    }
+
+    @Override
+    public void update(float delta) {
+        lifetime += delta;
+        if (lifetime > MAX_LIFETIME) {
+            markForRemoval();
+            return;
+        }
+        if (!returning && position.dst(start) >= MAX_DISTANCE) {
+            startReturn();
+        }
+        if (returning) {
+            Vector2 toOwner = new Vector2(owner.getPosition()).sub(position);
+            if (toOwner.len() <= CATCH_DISTANCE) {
+                markForRemoval();
+                return;
+            }
+            velocity.set(toOwner.nor().scl(SPEED));
+        }
+        super.update(delta);
+    }
+
+    private void startReturn() {
+        returning = true;
+        alreadyHit.clear();
+    }
+
+    @Override
+    protected void onHit(GameCharacter target) {
+        if (!alreadyHit.add(target)) {
+            return;
+        }
+        owner.dealDamage(target, damage);
+        target.applyEffect(new StatusEffect(StatusEffectType.SLOW, SLOW, SLOW_DURATION));
+        target.applyEffect(new StatusEffect(StatusEffectType.DEFENSE_DOWN, DEFENSE_DOWN,
+                DEFENSE_DOWN_DURATION));
+    }
+
+    @Override
+    protected void onWallHit() {
+        if (!returning) {
+            startReturn();
+        }
+    }
+
+    /** @return true once the shuriken flies back to its owner */
+    public boolean isReturning() {
+        return returning;
+    }
+}

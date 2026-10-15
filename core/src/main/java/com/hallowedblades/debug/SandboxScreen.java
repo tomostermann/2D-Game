@@ -23,6 +23,7 @@ import com.hallowedblades.entities.GameCharacter;
 import com.hallowedblades.entities.player.Player;
 import com.hallowedblades.entities.player.PlayerClass;
 import com.hallowedblades.entities.player.PlayerFactory;
+import com.hallowedblades.entities.projectiles.Projectile;
 import com.hallowedblades.events.EventBus;
 import com.hallowedblades.events.PlayerAttackedEvent;
 import com.hallowedblades.input.GameAction;
@@ -160,6 +161,22 @@ public class SandboxScreen extends ScreenAdapter {
         String name = player.getPlayerClass().name().toLowerCase();
         drawFrame(animation(name, anim, Direction.fromVector(player.getFacing())), player, time);
         batch.end();
+        drawProjectiles();
+    }
+
+    private void drawProjectiles() {
+        shapes.setProjectionMatrix(camera.combined);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(Color.LIGHT_GRAY);
+        for (Entity entity : world.getEntities()) {
+            if (entity instanceof Projectile) {
+                Vector2 pos = entity.getPosition();
+                float size = entity.getWidth();
+                shapes.rect(pos.x - size / 2f, pos.y - size / 2f, size / 2f, size / 2f, size, size, 1f, 1f,
+                    time * 720f);
+            }
+        }
+        shapes.end();
     }
 
     private void drawFrame(Animation<TextureRegion> animation, Entity entity, float stateTime) {
