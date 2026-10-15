@@ -23,6 +23,10 @@ import com.hallowedblades.world.CameraController;
 import com.hallowedblades.world.GameStage;
 import com.hallowedblades.entities.enemies.ExplodingPumpkin;
 import com.hallowedblades.entities.enemies.Wolf;
+import com.hallowedblades.entities.enemies.EnemyFactory;
+import com.hallowedblades.entities.enemies.EnemyType;
+import com.hallowedblades.events.CampClearedEvent;
+import com.hallowedblades.world.Camp;
 
 public class GameScreen extends ScreenAdapter {
     private boolean paused = false;
@@ -51,19 +55,32 @@ public class GameScreen extends ScreenAdapter {
         player.setInput(input);
         stage.setPlayer(player);
 
-        Vector2 camp = stage.getZoneCenter("camp1");
-        stage.addEntity(new Skeleton(camp.x - 20, camp.y));
-        stage.addEntity(new Skeleton(camp.x + 20, camp.y));
-        stage.addEntity(new Ghost(camp.x, camp.y + 30));
+        Vector2 c1 = stage.getZoneCenter("camp1");
+        Camp camp1 = new Camp("camp1");
+        camp1.addEnemy(EnemyFactory.create(EnemyType.SKELETON, c1.x - 20, c1.y));
+        camp1.addEnemy(EnemyFactory.create(EnemyType.SKELETON, c1.x + 20, c1.y));
+        camp1.addEnemy(EnemyFactory.create(EnemyType.GHOST, c1.x, c1.y + 30));
+        stage.addCamp(camp1);
 
-        Vector2 camp2 = stage.getZoneCenter("camp2");
-        stage.addEntity(new Wolf(camp2.x - 20, camp2.y));
-        stage.addEntity(new Wolf(camp2.x + 20, camp2.y));
+        Vector2 c2 = stage.getZoneCenter("camp2");
+        Camp camp2 = new Camp("camp2");
+        camp2.addEnemy(EnemyFactory.create(EnemyType.WOLF, c2.x - 20, c2.y));
+        camp2.addEnemy(EnemyFactory.create(EnemyType.WOLF, c2.x + 20, c2.y));
+        camp2.addEnemy(EnemyFactory.create(EnemyType.SKELETON, c2.x, c2.y - 30));
+        camp2.addEnemy(EnemyFactory.create(EnemyType.PUMPKIN, c2.x, c2.y + 30));
+        stage.addCamp(camp2);
 
-        Vector2 camp3 = stage.getZoneCenter("camp3");
-        stage.addEntity(new ExplodingPumpkin(camp3.x - 20, camp3.y));
-        stage.addEntity(new ExplodingPumpkin(camp3.x + 20, camp3.y));
-        stage.addEntity(new Wolf(camp3.x, camp3.y + 30));
+        Vector2 c3 = stage.getZoneCenter("camp3");
+        Camp camp3 = new Camp("camp3");
+        camp3.addEnemy(EnemyFactory.create(EnemyType.WOLF, c3.x - 30, c3.y));
+        camp3.addEnemy(EnemyFactory.create(EnemyType.GHOST, c3.x + 30, c3.y));
+        camp3.addEnemy(EnemyFactory.create(EnemyType.SKELETON, c3.x, c3.y - 30));
+        camp3.addEnemy(EnemyFactory.create(EnemyType.PUMPKIN, c3.x - 20, c3.y + 30));
+        camp3.addEnemy(EnemyFactory.create(EnemyType.PUMPKIN, c3.x + 20, c3.y + 30));
+        stage.addCamp(camp3);
+
+        stage.getEventBus().subscribe(CampClearedEvent.class, event ->
+            Gdx.app.log("GameScreen", "Camp vaincu : " + event.campsCleared() + "/" + event.totalCamps()));
 
 
         cameraController.follow(player.getPosition());

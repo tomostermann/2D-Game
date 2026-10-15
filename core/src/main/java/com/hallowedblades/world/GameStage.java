@@ -10,7 +10,9 @@ import com.badlogic.gdx.math.Vector2;
 import com.hallowedblades.entities.Entity;
 import com.hallowedblades.entities.GameCharacter;
 import com.hallowedblades.entities.Team;
+import com.hallowedblades.entities.enemies.Enemy;
 import com.hallowedblades.entities.player.Player;
+import com.hallowedblades.events.CampClearedEvent;
 import com.hallowedblades.events.EventBus;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +27,9 @@ public class GameStage implements GameWorld {
     private EventBus eventBus;
     private Player player;
     private List<Entity> entities = new ArrayList<>();
+
+    private List<Camp> camps = new ArrayList<>();
+    private int campsCleared = 0;
 
     public GameStage(String mapPath, EventBus eventBus) {
         this.eventBus = eventBus;
@@ -67,6 +72,23 @@ public class GameStage implements GameWorld {
             entity.update(delta);
             if (entity.isRemoved()) {
                 entities.remove(entity);
+            }
+        }
+        checkCamps();
+    }
+
+    public void addCamp(Camp camp) {
+        camps.add(camp);
+        for (Enemy enemy : camp.getEnemies()) {
+            addEntity(enemy);
+        }
+    }
+
+    private void checkCamps() {
+        for (Camp camp : camps) {
+            if (camp.justCleared()) {
+                campsCleared++;
+                eventBus.publish(new CampClearedEvent(campsCleared, camps.size()));
             }
         }
     }
@@ -158,5 +180,9 @@ public class GameStage implements GameWorld {
 
     public List<Entity> getEntities() {
         return entities;
+    }
+
+    public List<Camp> getCamps() {
+        return camps;
     }
 }
