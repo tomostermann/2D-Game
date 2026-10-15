@@ -9,7 +9,6 @@ import com.hallowedblades.entities.Team;
 import com.hallowedblades.entities.player.Player;
 
 public abstract class Enemy extends GameCharacter {
-
     private EnemyState state = new IdleState();
     private Vector2 home;
     private float attackCooldown = 0f;

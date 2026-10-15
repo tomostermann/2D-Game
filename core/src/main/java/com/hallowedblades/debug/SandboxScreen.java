@@ -28,6 +28,7 @@ import com.hallowedblades.events.PlayerAttackedEvent;
 import com.hallowedblades.input.GameAction;
 import com.hallowedblades.input.KeyboardMouseController;
 import com.hallowedblades.settings.Settings;
+import com.hallowedblades.skills.Skill;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -222,12 +223,22 @@ public class SandboxScreen extends ScreenAdapter {
             String.format("vitesse %.0f u/s   en mouvement : %s", player.getEffectiveMoveSpeed(), player.isMoving()),
             String.format("PV %.0f / %.0f   cooldown attaque %.2f s", player.getHealth(), player.getMaxHealth(),
                 player.getAttackCooldown()),
+            "competences : " + skillText("A", player.getPrimarySkill()) + "   " + skillText("E", player.getSecondarySkill())
+                + (player.isNextAttackEmpowered() ? "   [prochaine attaque renforcee]" : ""),
             "actions : " + (pressed.length() == 0 ? "-" : pressed.toString()),
             "evenement : " + lastEvent,
             "",
-            "ZQSD bouger | souris viser | clic gauche attaquer | R mannequins | F3 debug | Echap quitter");
+            "ZQSD bouger | souris viser | clic gauche attaquer | A / E competences | R mannequins | F3 debug | Echap quitter");
         font.draw(batch, text, 10f, top);
         batch.end();
+    }
+
+    private String skillText(String key, Skill skill) {
+        if (skill == null) {
+            return key + " : -";
+        }
+        String state = skill.isReady() ? "prete" : String.format("%.1f s", skill.getRemainingCooldown());
+        return key + " : " + skill.getName() + " (" + state + ")";
     }
 
     @Override
