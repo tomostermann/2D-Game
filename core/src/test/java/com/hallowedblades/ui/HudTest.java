@@ -1,0 +1,133 @@
+package com.hallowedblades.ui;
+
+import com.hallowedblades.bonus.LifeSteal;
+import com.hallowedblades.debug.DummyEnemy;
+import com.hallowedblades.entities.player.Assassin;
+import com.hallowedblades.entities.player.Player;
+import com.hallowedblades.entities.player.Warrior;
+import com.hallowedblades.events.BossKilledEvent;
+import com.hallowedblades.events.CampClearedEvent;
+import com.hallowedblades.events.EventBus;
+import com.hallowedblades.skills.ChargeSkill;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class HudTest {
+
+    private static final float EPSILON = 0.001f;
+
+    private EventBus bus;
+    private Player warrior;
+    private Hud hud;
+
+    @BeforeEach
+    void setUp() {
+        bus = new EventBus();
+        warrior = new Warrior(0, 0);
+        hud = new Hud(warrior, bus, 3);
+    }
+
+    @Test
+    void healthFollowsThePlayer() {
+        assertEquals(1f, hud.getHealthRatio(), EPSILON);
+        assertEquals("PV 150 / 150", hud.getHealthText());
+
+        warrior.takeDamage(65f, new DummyEnemy(0, 0));
+
+        assertTrue(hud.getHealthRatio() < 1f);
+        assertEquals(warrior.getHealth() / warrior.getMaxHealth(), hud.getHealthRatio(), EPSILON);
+        assertEquals(String.format("PV %.0f / 150", warrior.getHealth()), hud.getHealthText());
+    }
+
+    @Test
+    void campsLeftComeFromTheEvents() {
+        assertEquals(3, hud.getCampsLeft());
+        assertEquals("Camps restants : 3 / 3", hud.getCampsText());
+
+        bus.publish(new CampClearedEvent(1, 3));
+        assertEquals(2, hud.getCampsLeft());
+
+        bus.publish(new CampClearedEvent(3, 3));
+        assertEquals(0, hud.getCampsLeft());
+        assertEquals("Camps restants : 0 / 3", hud.getCampsText());
+    }
+
+    @Test
+    void skillTextShowsReadyThenTheCooldown() {
+        assertEquals("[A] Charge  prete", Hud.skillText("A", warrior.getPrimarySkill()));
+        assertEquals(1f, Hud.skillReadyRatio(warrior.getPrimarySkill()), EPSILON);
+
+        warrior.usePrimarySkill();
+        assertEquals("[A] Charge  3.0 s", Hud.skillText("A", warrior.getPrimarySkill()));
+        assertEquals(0f, Hud.skillReadyRatio(warrior.getPrimarySkill()), EPSILON);
+
+        warrior.update(ChargeSkill.COOLDOWN / 2f);
+        assertEquals(0.5f, Hud.skillReadyRatio(warrior.getPrimarySkill()), EPSILON);
+    }
+
+    @Test
+    void noSkillIsShownAsADash() {
+        assertEquals("[E] -", Hud.skillText("E", null));
+        assertEquals(1f, Hud.skillReadyRatio(null), EPSILON);
+    }
+
+    @Test
+    void assassinSkillsAreShown() {
+        Player assassin = new Assassin(0, 0);
+
+        assertEquals("[A] Shurikens  prete", Hud.skillText("A", assassin.getPrimarySkill()));
+        assertEquals("[E] Cercle de shurikens  prete", Hud.skillText("E", assassin.getSecondarySkill()));
+    }
+
+    @Test
+    void activeBonusesAreListed() {
+        assertTrue(hud.getBonusNames().isEmpty());
+
+        warrior.addBonus(new LifeSteal());
+
+        assertEquals(List.of("Vol de vie"), hud.getBonusNames());
+    }
+
+    @Test
+    void bossBarIsHiddenUntilTheBossFight() {
+        assertFalse(hud.isBossBarVisible());
+        assertEquals(0f, hud.getBossHealthRatio(), EPSILON);
+    }
+
+    @Test
+    void bossBarFollowsTheBossHealth() {
+        DummyEnemy boss = new DummyEnemy(0, 0);
+        hud.showBoss(boss, "Citrouille geante");
+
+        assertTrue(hud.isBossBarVisible());
+        assertEquals(1f, hud.getBossHealthRatio(), EPSILON);
+
+        boss.takeDamage(25f, warrior);
+        assertEquals(0.5f, hud.getBossHealthRatio(), EPSILON);
+    }
+
+    @Test
+    void bossBarDisappearsWhenTheBossDies() {
+        DummyEnemy boss = new DummyEnemy(0, 0);
+        hud.showBoss(boss, "Citrouille geante");
+
+        boss.takeDamage(1000f, warrior);
+
+        assertFalse(hud.isBossBarVisible());
+    }
+
+    @Test
+    void bossKilledEventHidesTheBar() {
+        hud.showBoss(new DummyEnemy(0, 0), "Citrouille geante");
+
+        bus.publish(new BossKilledEvent(1, false));
+
+        assertFalse(hud.isBossBarVisible());
+    }
+}
