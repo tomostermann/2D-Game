@@ -2,6 +2,7 @@ package com.hallowedblades.entities.player;
 
 import com.hallowedblades.entities.BaseStats;
 import com.hallowedblades.entities.Stats;
+import com.hallowedblades.skills.ShurikenCircleSkill;
 import com.hallowedblades.skills.ShurikenSkill;
 
 /**
@@ -24,5 +25,6 @@ public class Assassin extends Player {
     public Assassin(float x, float y) {
         super(x, y, HITBOX_SIZE, HITBOX_SIZE, BASE_STATS, PlayerClass.ASSASSIN);
         primarySkill = new ShurikenSkill();
+        secondarySkill = new ShurikenCircleSkill();
     }
 }

@@ -6,6 +6,7 @@ import com.hallowedblades.ai.IdleState;
 import com.hallowedblades.entities.GameCharacter;
 import com.hallowedblades.entities.Stats;
 import com.hallowedblades.entities.Team;
+import com.hallowedblades.entities.effects.StatusEffectType;
 import com.hallowedblades.entities.player.Player;
 
 public abstract class Enemy extends GameCharacter {
@@ -53,7 +54,7 @@ public abstract class Enemy extends GameCharacter {
 
     private boolean isTargetCloserThan(float distance) {
         Player target = getTarget();
-        if (target == null || target.isDead()) {
+        if (target == null || target.isDead() || target.hasEffect(StatusEffectType.INVISIBLE)) {
             return false;
         }
         return position.dst(target.getPosition()) <= distance;

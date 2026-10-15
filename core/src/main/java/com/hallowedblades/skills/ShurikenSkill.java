@@ -1,12 +1,18 @@
 package com.hallowedblades.skills;
 
 import com.badlogic.gdx.math.Vector2;
+import com.hallowedblades.entities.GameCharacter;
 import com.hallowedblades.entities.player.Player;
 import com.hallowedblades.entities.projectiles.Shuriken;
 
+import java.util.HashSet;
+import java.util.Set;
+
 /**
- * Assassin skill 1 (A / LB): throws 3 boomerang shurikens in a fan towards the aim. Each hit deals
- * 50 % of the assassin's damage, slows for 1 second and lowers the defense for 3 seconds.
+ * Assassin skill 1 (A / LB), like Talon's W: throws 3 boomerang shurikens in a tight fan towards
+ * the aim. An enemy is hit at most once on the way out and once on the way back, whatever the
+ * number of shurikens touching it. Each hit deals 50 % of the assassin's damage, slows for
+ * 1 second and lowers the defense for 3 seconds.
  */
 public class ShurikenSkill implements Skill {
 
@@ -32,11 +38,13 @@ public class ShurikenSkill implements Skill {
         remainingCooldown = COOLDOWN * user.getStats().getCooldownMultiplier();
         if (user.getWorld() != null) {
             float damage = user.getStats().getDamage() * DAMAGE_RATIO;
+            Set<GameCharacter> hitOnTheWayOut = new HashSet<>();
+            Set<GameCharacter> hitOnTheWayBack = new HashSet<>();
             for (int i = 0; i < COUNT; i++) {
                 float angle = (i - (COUNT - 1) / 2f) * SPREAD_ANGLE;
                 Vector2 direction = new Vector2(user.getFacing()).rotateDeg(angle);
-                user.getWorld().addEntity(new Shuriken(user.getPosition().x, user.getPosition().y,
-                        user, direction, damage));
+                user.getWorld().addEntity(new Shuriken(user.getPosition().x, user.getPosition().y, user,
+                    direction, damage, hitOnTheWayOut, hitOnTheWayBack));
             }
         }
         return true;
