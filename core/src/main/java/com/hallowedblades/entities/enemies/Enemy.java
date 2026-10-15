@@ -7,6 +7,7 @@ import com.hallowedblades.entities.Stats;
 import com.hallowedblades.entities.Team;
 import com.hallowedblades.entities.effects.StatusEffectType;
 import com.hallowedblades.entities.player.Player;
+import com.hallowedblades.events.EnemyKilledEvent;
 
 public abstract class Enemy extends GameCharacter {
     private EnemyState state = new IdleState();
@@ -100,5 +101,13 @@ public abstract class Enemy extends GameCharacter {
 
     private boolean canStandAt(float x, float y) {
         return world == null || !world.collidesWithMap(getBoundsAt(x, y));
+    }
+
+    @Override
+    protected void onDeath(GameCharacter killer) {
+        if (world != null) {
+            world.getEventBus().publish(new EnemyKilledEvent(this));
+        }
+        super.onDeath(killer);
     }
 }
