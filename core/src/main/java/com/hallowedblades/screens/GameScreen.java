@@ -36,6 +36,9 @@ import com.hallowedblades.events.EnemyKilledEvent;
 import com.hallowedblades.events.PlayerDiedEvent;
 import com.hallowedblades.input.GameAction;
 import com.hallowedblades.world.RunStats;
+import com.hallowedblades.bonus.BonusFactory;
+
+import java.util.Random;
 
 public class GameScreen extends ScreenAdapter {
     public static final boolean DEBUG = true;
@@ -61,12 +64,15 @@ public class GameScreen extends ScreenAdapter {
     private Settings settings;
     private RunStats stats;
     private String endTitle = null;
+    private BonusFactory bonusFactory;
+    private BonusChoiceOverlay bonusChoice;
 
     @Override
     public void show() {
         run = new RunState(PlayerClass.WARRIOR);
         stageManager = new StageManager(run);
         stats = new RunStats();
+        bonusFactory = BonusFactory.createDefault(new Random());
         stage = stageManager.createStage(new EventBus());
         boss = stageManager.getBoss();
 
@@ -102,6 +108,8 @@ public class GameScreen extends ScreenAdapter {
 
         hud = new Hud(player, stage.getEventBus(), stage.getCamps().size());
         hud.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        bonusChoice = new BonusChoiceOverlay(bonusFactory, run, stage.getEventBus());
+        bonusChoice.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
     private void onBossKilled(BossKilledEvent event) {
@@ -144,6 +152,15 @@ public class GameScreen extends ScreenAdapter {
     public void render(float delta) {
         if (endTitle != null && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
             restart();
+            return;
+        }
+
+        if (bonusChoice.isOpen() && endTitle == null) {
+            input.update();
+            bonusChoice.handleInput(input);
+            bonusChoice.handleMouse(Gdx.input.getX(), Gdx.input.getY(),
+                    Gdx.input.isButtonJustPressed(Input.Buttons.LEFT));
+            draw();
             return;
         }
 
@@ -219,6 +236,7 @@ public class GameScreen extends ScreenAdapter {
         shapes.end();
 
         hud.draw(batch, shapes, font);
+        bonusChoice.draw(batch, shapes, font);
 
         if (endTitle != null) {
             drawEndScreen();
@@ -256,6 +274,7 @@ public class GameScreen extends ScreenAdapter {
     public void resize(int width, int height) {
         viewport.update(width, height);
         hud.resize(width, height);
+        bonusChoice.resize(width, height);
     }
 
     @Override
