@@ -2,6 +2,8 @@ package com.hallowedblades.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
@@ -27,6 +29,7 @@ import com.hallowedblades.entities.enemies.EnemyFactory;
 import com.hallowedblades.entities.enemies.EnemyType;
 import com.hallowedblades.events.CampClearedEvent;
 import com.hallowedblades.world.Camp;
+import com.hallowedblades.ui.Hud;
 
 public class GameScreen extends ScreenAdapter {
     private boolean paused = false;
@@ -38,6 +41,9 @@ public class GameScreen extends ScreenAdapter {
     private ShapeRenderer shapes;
     private KeyboardMouseController input;
     private Player player;
+    private SpriteBatch batch;
+    private BitmapFont font;
+    private Hud hud;
 
     @Override
     public void show() {
@@ -82,6 +88,10 @@ public class GameScreen extends ScreenAdapter {
         stage.getEventBus().subscribe(CampClearedEvent.class, event ->
             Gdx.app.log("GameScreen", "Camp vaincu : " + event.campsCleared() + "/" + event.totalCamps()));
 
+
+        batch = new SpriteBatch();
+        font = new BitmapFont();
+        hud = new Hud(player, stage.getEventBus(), stage.getCamps().size());
 
         cameraController.follow(player.getPosition());
     }
@@ -133,11 +143,14 @@ public class GameScreen extends ScreenAdapter {
             shapes.rect(body.x, body.y, body.width, body.height);
         }
         shapes.end();
+
+        hud.draw(batch, shapes, font);
     }
 
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height);
+        hud.resize(width, height);
     }
 
     @Override
@@ -145,5 +158,7 @@ public class GameScreen extends ScreenAdapter {
         mapRenderer.dispose();
         stage.getMap().dispose();
         shapes.dispose();
+        batch.dispose();
+        font.dispose();
     }
 }
