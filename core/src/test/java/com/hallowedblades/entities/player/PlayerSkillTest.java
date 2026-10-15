@@ -63,10 +63,21 @@ class PlayerSkillTest {
 
     @Test
     void noSkillMeansNothingHappens() {
-        Player warrior = new Warrior(0, 0);
+        Player assassin = new Assassin(0, 0);
 
-        assertNull(warrior.getSecondarySkill());
-        assertFalse(warrior.useSecondarySkill());
+        assertNull(assassin.getSecondarySkill());
+        assertFalse(assassin.useSecondarySkill());
+    }
+
+    @Test
+    void secondarySkillKeyActivatesTheSkill() {
+        Player warrior = new Warrior(0, 0);
+        warrior.setInput(input);
+        input.pressed.add(GameAction.SKILL_SECONDARY);
+
+        warrior.update(0.01f);
+
+        assertFalse(warrior.getSecondarySkill().isReady());
         assertTrue(warrior.getPrimarySkill().isReady());
     }
 }

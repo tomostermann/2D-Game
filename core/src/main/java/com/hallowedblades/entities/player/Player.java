@@ -38,7 +38,7 @@ public abstract class Player extends GameCharacter {
     }
 
     public boolean attack() {
-        if (attackCooldown > 0f) {
+        if (attackCooldown > 0f || isBasicAttackBlocked()) {
             return false;
         }
         attackCooldown = 1f / Math.max(0.01f, stats.getAttackSpeed());
@@ -75,7 +75,12 @@ public abstract class Player extends GameCharacter {
     }
 
     public boolean canAttack() {
-        return attackCooldown <= 0f;
+        return attackCooldown <= 0f && !isBasicAttackBlocked();
+    }
+
+    private boolean isBasicAttackBlocked() {
+        return primarySkill != null && primarySkill.blocksBasicAttack()
+            || secondarySkill != null && secondarySkill.blocksBasicAttack();
     }
 
     public float getAttackCooldown() {

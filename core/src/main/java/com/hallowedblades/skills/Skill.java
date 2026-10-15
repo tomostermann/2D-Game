@@ -28,6 +28,13 @@ public interface Skill {
      */
     void update(float delta);
 
+    /**
+     * @return true while the skill prevents the basic attack (Whirlwind). False by default.
+     */
+    default boolean blocksBasicAttack() {
+        return false;
+    }
+
     /** @return true if the skill can be used */
     boolean isReady();
 

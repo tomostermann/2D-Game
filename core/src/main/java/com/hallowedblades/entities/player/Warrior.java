@@ -3,6 +3,7 @@ package com.hallowedblades.entities.player;
 import com.hallowedblades.entities.BaseStats;
 import com.hallowedblades.entities.Stats;
 import com.hallowedblades.skills.ChargeSkill;
+import com.hallowedblades.skills.WhirlwindSkill;
 
 /**
  * Melee class with high health and medium damage. Skills: Charge and Whirlwind.
@@ -24,5 +25,6 @@ public class Warrior extends Player {
     public Warrior(float x, float y) {
         super(x, y, HITBOX_SIZE, HITBOX_SIZE, BASE_STATS, PlayerClass.WARRIOR);
         primarySkill = new ChargeSkill();
+        secondarySkill = new WhirlwindSkill();
     }
 }
