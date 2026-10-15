@@ -188,7 +188,9 @@ public abstract class Player extends GameCharacter {
     }
 
     public void addBonus(Bonus bonus) {
-        bonuses.add(bonus);
+        if (!bonus.isInstant()) {
+            bonuses.add(bonus);
+        }
         bonus.apply(this);
     }
 
