@@ -115,6 +115,8 @@ public abstract class GameCharacter extends Entity implements Damageable {
         for (StatusEffect effect : effects) {
             if (effect.getType() == StatusEffectType.SLOW) {
                 speed *= 1f - effect.getMagnitude();
+            } else if (effect.getType() == StatusEffectType.SPEED_BOOST) {
+                speed *= 1f + effect.getMagnitude();
             }
         }
         return Math.max(0f, speed);

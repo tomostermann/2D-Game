@@ -30,6 +30,7 @@ public abstract class Player extends GameCharacter {
     private boolean moving;
     private float attackCooldown;
     private float attackAnimationLeft;
+    private float nextAttackMultiplier = 1f;
 
     protected Player(float x, float y, float width, float height, Stats stats, PlayerClass playerClass) {
         super(x, y, width, height, stats, Team.PLAYER);
@@ -48,10 +49,23 @@ public abstract class Player extends GameCharacter {
         Rectangle area = getAttackArea();
         GameCharacter target = closest(world.findTargetsInArea(area, getTeam().opposite()));
         if (target != null) {
-            dealDamage(target, stats.getDamage());
+            dealDamage(target, stats.getDamage() * nextAttackMultiplier);
+            nextAttackMultiplier = 1f;
         }
         world.getEventBus().publish(new PlayerAttackedEvent(this, area.getCenter(new Vector2())));
         return true;
+    }
+
+    public void empowerNextAttack(float multiplier) {
+        nextAttackMultiplier = multiplier;
+    }
+
+    public void clearEmpoweredAttack() {
+        nextAttackMultiplier = 1f;
+    }
+
+    public boolean isNextAttackEmpowered() {
+        return nextAttackMultiplier != 1f;
     }
 
     public Rectangle getAttackArea() {
@@ -92,6 +106,12 @@ public abstract class Player extends GameCharacter {
         if (input != null) {
             setFacing(input.getAimDirection(position));
             move(input.getMoveDirection(), delta);
+            if (input.isJustPressed(GameAction.SKILL_PRIMARY)) {
+                usePrimarySkill();
+            }
+            if (input.isJustPressed(GameAction.SKILL_SECONDARY)) {
+                useSecondarySkill();
+            }
             if (input.isPressed(GameAction.ATTACK)) {
                 attack();
             }
@@ -132,6 +152,14 @@ public abstract class Player extends GameCharacter {
         if (secondarySkill != null) {
             secondarySkill.update(delta);
         }
+    }
+
+    public boolean usePrimarySkill() {
+        return primarySkill != null && primarySkill.activate(this);
+    }
+
+    public boolean useSecondarySkill() {
+        return secondarySkill != null && secondarySkill.activate(this);
     }
 
     public Skill getPrimarySkill() {
