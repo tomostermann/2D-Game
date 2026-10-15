@@ -2,6 +2,7 @@ package com.hallowedblades.entities.player;
 
 import com.hallowedblades.entities.BaseStats;
 import com.hallowedblades.entities.Stats;
+import com.hallowedblades.skills.ShurikenSkill;
 
 /**
  * Fast and fragile melee class with high damage. Skills: Shurikens and Shuriken circle.
@@ -22,5 +23,6 @@ public class Assassin extends Player {
      */
     public Assassin(float x, float y) {
         super(x, y, HITBOX_SIZE, HITBOX_SIZE, BASE_STATS, PlayerClass.ASSASSIN);
+        primarySkill = new ShurikenSkill();
     }
 }
