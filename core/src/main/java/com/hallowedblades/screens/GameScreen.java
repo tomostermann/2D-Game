@@ -1,4 +1,5 @@
 package com.hallowedblades.screens;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
@@ -30,6 +31,8 @@ import com.hallowedblades.entities.enemies.EnemyType;
 import com.hallowedblades.events.CampClearedEvent;
 import com.hallowedblades.world.Camp;
 import com.hallowedblades.ui.Hud;
+import com.hallowedblades.entities.boss.PumpkinBoss;
+import com.hallowedblades.events.BossKilledEvent;
 
 public class GameScreen extends ScreenAdapter {
     private boolean paused = false;
@@ -44,13 +47,15 @@ public class GameScreen extends ScreenAdapter {
     private SpriteBatch batch;
     private BitmapFont font;
     private Hud hud;
+    private PumpkinBoss boss;
 
     @Override
     public void show() {
         stage = new GameStage("maps/map.tmx", new EventBus());
 
         cameraController = new CameraController(stage.getWidth(), stage.getHeight());
-        viewport = new FitViewport(GameConfig.VIEWPORT_WIDTH, GameConfig.VIEWPORT_HEIGHT, cameraController.getCamera());
+        viewport = new FitViewport(GameConfig.VIEWPORT_WIDTH, GameConfig.VIEWPORT_HEIGHT,
+                cameraController.getCamera());
 
         mapRenderer = new OrthogonalTiledMapRenderer(stage.getMap());
         shapes = new ShapeRenderer();
@@ -85,8 +90,14 @@ public class GameScreen extends ScreenAdapter {
         camp3.addEnemy(EnemyFactory.create(EnemyType.PUMPKIN, c3.x + 20, c3.y + 30));
         stage.addCamp(camp3);
 
-        stage.getEventBus().subscribe(CampClearedEvent.class, event ->
-            Gdx.app.log("GameScreen", "Camp vaincu : " + event.campsCleared() + "/" + event.totalCamps()));
+        Vector2 arena = stage.getZoneCenter("boss_arena");
+        boss = new PumpkinBoss(arena.x, arena.y);
+        stage.addEntity(boss);
+
+        stage.getEventBus().subscribe(CampClearedEvent.class, event -> Gdx.app.log("GameScreen",
+                "Camp vaincu : " + event.campsCleared() + "/" + event.totalCamps()));
+        stage.getEventBus().subscribe(BossKilledEvent.class,
+                event -> Gdx.app.log("GameScreen", "Boss vaincu !"));
 
 
         batch = new SpriteBatch();
@@ -136,15 +147,37 @@ public class GameScreen extends ScreenAdapter {
                 shapes.setColor(0.5f, 0.5f, 0.5f, 1f);
             } else if (entity instanceof ExplodingPumpkin) {
                 shapes.setColor(1f, 0.55f, 0f, 1f);
+            } else if (entity instanceof PumpkinBoss) {
+                shapes.setColor(0.8f, 0.3f, 0f, 1f);
             } else {
                 shapes.setColor(1f, 0.2f, 0.2f, 1f);
             }
             Rectangle body = entity.getBounds();
             shapes.rect(body.x, body.y, body.width, body.height);
         }
+        if (!stage.getBossGate().isOpen()) {
+            Rectangle gate = stage.getBossGate().getBounds();
+            shapes.setColor(0.6f, 0.1f, 0.1f, 1f);
+            shapes.rect(gate.x, gate.y, gate.width, gate.height);
+        }
+        drawBossHealth();
         shapes.end();
 
         hud.draw(batch, shapes, font);
+    }
+
+    private void drawBossHealth() {
+        if (boss.isDead()) {
+            return;
+        }
+        float x = cameraController.getCamera().position.x - 100;
+        float y = cameraController.getCamera().position.y + 75;
+        float ratio = boss.getHealth() / boss.getMaxHealth();
+
+        shapes.setColor(0.2f, 0.2f, 0.2f, 1f);
+        shapes.rect(x, y, 200, 6);
+        shapes.setColor(1f, 0.5f, 0f, 1f);
+        shapes.rect(x, y, 200 * ratio, 6);
     }
 
     @Override
