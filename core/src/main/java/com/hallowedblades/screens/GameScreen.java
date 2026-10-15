@@ -1,5 +1,5 @@
 package com.hallowedblades.screens;
-
+import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
@@ -32,8 +32,14 @@ import com.hallowedblades.entities.boss.PumpkinBoss;
 import com.hallowedblades.events.BossKilledEvent;
 import com.hallowedblades.bonus.RunState;
 import com.hallowedblades.world.StageManager;
+import com.hallowedblades.events.EnemyKilledEvent;
+import com.hallowedblades.events.PlayerDiedEvent;
+import com.hallowedblades.input.GameAction;
+import com.hallowedblades.world.RunStats;
 
 public class GameScreen extends ScreenAdapter {
+    public static final boolean DEBUG = true;
+
     private boolean paused = false;
 
     private GameStage stage;
@@ -52,10 +58,15 @@ public class GameScreen extends ScreenAdapter {
     private StageManager stageManager;
     private boolean nextStageReady = false;
 
+    private Settings settings;
+    private RunStats stats;
+    private String endTitle = null;
+
     @Override
     public void show() {
         run = new RunState(PlayerClass.WARRIOR);
         stageManager = new StageManager(run);
+        stats = new RunStats();
         stage = stageManager.createStage(new EventBus());
         boss = stageManager.getBoss();
 
@@ -66,7 +77,8 @@ public class GameScreen extends ScreenAdapter {
         mapRenderer = new OrthogonalTiledMapRenderer(stage.getMap());
         shapes = new ShapeRenderer();
 
-        input = new KeyboardMouseController(new Settings(), viewport);
+        settings = new Settings();
+        input = new KeyboardMouseController(settings, viewport);
         Vector2 spawn = stage.getSpawnPoint();
         player = PlayerFactory.create(run.getPlayerClass(), spawn.x, spawn.y);
         player.setInput(input);
@@ -85,6 +97,8 @@ public class GameScreen extends ScreenAdapter {
         stage.getEventBus().subscribe(CampClearedEvent.class, event -> Gdx.app.log("GameScreen",
                 "Camp vaincu : " + event.campsCleared() + "/" + event.totalCamps()));
         stage.getEventBus().subscribe(BossKilledEvent.class, event -> onBossKilled(event));
+        stage.getEventBus().subscribe(PlayerDiedEvent.class, event -> onPlayerDied());
+        stage.getEventBus().subscribe(EnemyKilledEvent.class, event -> stats.addKill());
 
         hud = new Hud(player, stage.getEventBus(), stage.getCamps().size());
         hud.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -92,11 +106,15 @@ public class GameScreen extends ScreenAdapter {
 
     private void onBossKilled(BossKilledEvent event) {
         if (event.finalBoss()) {
-            Gdx.app.log("GameScreen", "Victoire !");
+            endTitle = "VICTOIRE !";
         } else {
             Gdx.app.log("GameScreen", "Boss vaincu ! Stage suivant");
             nextStageReady = true;
         }
+    }
+
+    private void onPlayerDied() {
+        endTitle = "GAME OVER";
     }
 
     private void goToNextStage() {
@@ -116,14 +134,25 @@ public class GameScreen extends ScreenAdapter {
         listenToEvents();
     }
 
+    private void restart() {
+        Game game = (Game) Gdx.app.getApplicationListener();
+        game.setScreen(new GameScreen());
+        dispose();
+    }
+
     @Override
     public void render(float delta) {
+        if (endTitle != null && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
+            restart();
+            return;
+        }
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             paused = !paused;
             Gdx.app.log("GameScreen", "Pause:" + paused);
         }
 
-        if (!paused) {
+        if (!paused && endTitle == null) {
             update(delta);
         }
 
@@ -132,10 +161,24 @@ public class GameScreen extends ScreenAdapter {
 
     private void update(float delta) {
         input.update();
+        handleDebugKeys();
+        stats.addTime(delta);
         stage.update(delta);
         cameraController.follow(player.getPosition());
         if (nextStageReady) {
             goToNextStage();
+        }
+    }
+
+    private void handleDebugKeys() {
+        if (!DEBUG) {
+            return;
+        }
+        if (input.isJustPressed(GameAction.DEBUG_KILL_BOSS)) {
+            boss.takeDamage(boss.getMaxHealth() * 100, player);
+        }
+        if (input.isJustPressed(GameAction.DEBUG_DIE)) {
+            player.takeDamage(player.getMaxHealth() * 100, null);
         }
     }
 
@@ -176,6 +219,10 @@ public class GameScreen extends ScreenAdapter {
         shapes.end();
 
         hud.draw(batch, shapes, font);
+
+        if (endTitle != null) {
+            drawEndScreen();
+        }
     }
 
     private void drawBossHealth() {
@@ -190,6 +237,19 @@ public class GameScreen extends ScreenAdapter {
         shapes.rect(x, y, 200, 6);
         shapes.setColor(1f, 0.5f, 0f, 1f);
         shapes.rect(x, y, 200 * ratio, 6);
+    }
+
+    private void drawEndScreen() {
+        float x = Gdx.graphics.getWidth() / 2f - 80;
+        float y = Gdx.graphics.getHeight() / 2f + 40;
+
+        batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch.begin();
+        font.draw(batch, endTitle, x, y);
+        font.draw(batch, "Temps : " + stats.getTimeText(), x, y - 30);
+        font.draw(batch, "Ennemis tues : " + stats.getEnemiesKilled(), x, y - 55);
+        font.draw(batch, "Appuie sur R pour rejouer", x, y - 90);
+        batch.end();
     }
 
     @Override
