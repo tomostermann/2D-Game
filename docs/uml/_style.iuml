@@ -16,6 +16,6 @@ skinparam note {
   BorderColor #C9A227
 }
 legend bottom right
-  Gris <<prévu>> : prévu, pas encore codé.
+  Gris <<prévu>> : fichier vide, partie d'Arthur à finir.
   Jaune : design pattern.
 endlegend

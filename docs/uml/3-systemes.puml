@@ -1,6 +1,6 @@
 @startuml 3-systemes
 !include _style.iuml
-title Hallowed Blades - UML v1 (3/3) : monde, événements, IA, écrans
+title Hallowed Blades - UML final (3/5) : monde, événements, IA, écrans
 
 abstract class Entity
 abstract class Enemy
@@ -13,11 +13,33 @@ interface GameWorld {
   + collidesWithMap(bounds : Rectangle) : boolean
   + getEventBus() : EventBus
 }
-class GameStage <<prévu>>
+class GameStage {
+  + update(delta : float)
+  + addCamp(camp : Camp)
+  - checkCamps()
+}
 class DummyWorld
-class Camp <<prévu>>
-class BossGate <<prévu>>
-class StageManager <<prévu>>
+class Camp {
+  + addEnemy(e : Enemy)
+  + justCleared() : boolean
+  + isCleared() : boolean
+}
+class BossGate {
+  + blocks(r : Rectangle) : boolean
+  + isOpen() : boolean
+}
+class StageManager {
+  + createStage(bus : EventBus) : GameStage
+  + getBoss() : Boss
+}
+class RunStats {
+  + addTime(delta : float)
+  + addKill()
+}
+class RunResult <<record>> {
+  victory, playerClass, time
+  enemiesKilled, bonusNames
+}
 
 interface GameEvent
 interface "EventListener<T>" as EventListener {
@@ -29,25 +51,28 @@ class EventBus {
   + publish(event : GameEvent)
 }
 class CampClearedEvent <<record>>
-class PlayerDiedEvent <<record>>
 class BossKilledEvent <<record>>
+class PlayerDiedEvent <<record>>
 class PlayerAttackedEvent <<record>>
+class EnemyKilledEvent <<record>>
 
-interface EnemyState <<prévu>>
-class IdleState <<prévu>>
-class ChaseState <<prévu>>
-class AttackState <<prévu>>
-class EnemyFactory <<prévu>>
+interface EnemyState {
+  + update(enemy : Enemy, delta : float) : EnemyState
+}
+class IdleState
+class ChaseState
+class AttackState
 
 class HallowedBlades {
   - settings : Settings
-  - eventBus : EventBus
-  - screens : GameStateManager
+  - selectedClass : PlayerClass
+  - lastResult : RunResult
 }
 class GameStateManager {
   - factories : Map<ScreenType, Supplier<Screen>>
   + register(type, factory)
   + goTo(type : ScreenType)
+  + isRegistered(type) : boolean
 }
 enum ScreenType {
   MAIN_MENU
@@ -56,11 +81,23 @@ enum ScreenType {
   GAME
   END
 }
+class MainMenuScreen
+class ClassSelectScreen
+class OptionsScreen <<prévu>>
 class GameScreen
-class GameAssets {
-  + queueAll()
-  + getAnimation(character, anim, dir, frameDuration)
+class EndScreen
+class PauseOverlay
+class BonusChoiceOverlay {
+  + open()
+  + confirm() : Bonus
 }
+class Hud
+class Menu {
+  + add(label, action : Runnable) : Menu
+  + handleInput(input)
+  + confirm()
+}
+class GameAssets
 
 Entity --> GameWorld : world
 GameWorld <|.. GameStage
@@ -68,43 +105,47 @@ GameWorld <|.. DummyWorld
 GameWorld --> EventBus
 GameStage *-- "2..3" Camp
 GameStage *-- "1" BossGate
-StageManager --> GameStage
+Camp o-- "*" Enemy
+StageManager ..> GameStage : crée
 
 EventBus o-- "*" EventListener
 EventBus ..> GameEvent
 GameEvent <|.. CampClearedEvent
-GameEvent <|.. PlayerDiedEvent
 GameEvent <|.. BossKilledEvent
+GameEvent <|.. PlayerDiedEvent
 GameEvent <|.. PlayerAttackedEvent
+GameEvent <|.. EnemyKilledEvent
 
 Enemy --> EnemyState
 EnemyState <|.. IdleState
 EnemyState <|.. ChaseState
 EnemyState <|.. AttackState
-EnemyFactory ..> Enemy : crée
 
 HallowedBlades *-- GameStateManager
-HallowedBlades *-- EventBus
 GameStateManager --> ScreenType
-GameStateManager ..> GameScreen : affiche
+GameStateManager ..> MainMenuScreen
+GameStateManager ..> ClassSelectScreen
+GameStateManager ..> OptionsScreen
+GameStateManager ..> GameScreen
+GameStateManager ..> EndScreen
+MainMenuScreen *-- Menu
+ClassSelectScreen *-- Menu
+EndScreen *-- Menu
+PauseOverlay *-- Menu
+GameScreen *-- GameStage
+GameScreen *-- StageManager
+GameScreen *-- PauseOverlay
+GameScreen *-- BonusChoiceOverlay
+GameScreen *-- Hud
+GameScreen *-- RunStats
+GameScreen ..> RunResult : crée
+EndScreen ..> RunResult : affiche
 GameScreen ..> GameAssets
 
-note right of EventBus
-  <b>Observer</b>
-  Celui qui publie ne connaît pas
-  ceux qui écoutent : camp vidé -> écran
-  de bonus, mort -> game over,
-  attaque du joueur -> le Loup saute.
-end note
 note right of EnemyState
   <b>State</b>
-  IA : Idle -> Chase -> Attack
-end note
-note bottom of GameStateManager
-  <b>State</b>
-  Un écran = un état.
-end note
-note bottom of EnemyFactory
-  <b>Factory</b>
+  Un état = une classe (Idle, Chase, Attack).
+  update() fait agir l'ennemi puis renvoie
+  l'état suivant. Voir le diagramme 4.
 end note
 @enduml
