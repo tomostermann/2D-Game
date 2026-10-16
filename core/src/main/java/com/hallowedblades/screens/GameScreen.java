@@ -51,12 +51,15 @@ import com.hallowedblades.entities.boss.SpiderBoss;
 import com.hallowedblades.entities.enemies.GiantSpider;
 import com.hallowedblades.entities.enemies.SmallSpider;
 import com.hallowedblades.world.Web;
+import com.hallowedblades.ui.OptionsMenu;
 
 public class GameScreen extends ScreenAdapter {
     public static final boolean DEBUG = true;
 
     private PauseOverlay pauseMenu;
     private boolean disposed;
+    private OptionsMenu options;
+    private boolean optionsOpen = false;
 
     private GameStage stage;
     private CameraController cameraController;
@@ -93,8 +96,9 @@ public class GameScreen extends ScreenAdapter {
 
     @Override
     public void show() {
+        settings = findSettings();
         run = new RunState(playerClass);
-        stageManager = new StageManager(run);
+        stageManager = new StageManager(run, settings);
         stats = new RunStats();
         bonusFactory = BonusFactory.createDefault(new Random());
         stage = stageManager.createStage(new EventBus());
@@ -107,7 +111,6 @@ public class GameScreen extends ScreenAdapter {
         mapRenderer = new OrthogonalTiledMapRenderer(stage.getMap());
         shapes = new ShapeRenderer();
 
-        settings = new Settings();
         input = AutoInputController.create(settings, viewport);
         Vector2 spawn = stage.getSpawnPoint();
         player = PlayerFactory.create(run.getPlayerClass(), spawn.x, spawn.y);
@@ -117,12 +120,30 @@ public class GameScreen extends ScreenAdapter {
 
         batch = new SpriteBatch();
         font = new BitmapFont();
-        pauseMenu = new PauseOverlay(this::quitToMenu, () -> { }, () -> false);
+        pauseMenu = new PauseOverlay(this::quitToMenu, this::openOptions, () -> true);
         pauseMenu.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        options = new OptionsMenu(settings, this::closeOptions);
         listenToEvents();
 
 
         cameraController.follow(player.getPosition());
+    }
+
+    private Settings findSettings() {
+        if (Gdx.app.getApplicationListener() instanceof HallowedBlades game) {
+            return game.getSettings();
+        }
+        return new Settings();
+    }
+
+    private void openOptions() {
+        pauseMenu.close();
+        optionsOpen = true;
+    }
+
+    private void closeOptions() {
+        optionsOpen = false;
+        pauseMenu.open();
     }
 
     private void listenToEvents() {
@@ -187,6 +208,12 @@ public class GameScreen extends ScreenAdapter {
             bonusChoice.handleInput(input);
             bonusChoice.handleMouse(Gdx.input.getX(), Gdx.input.getY(),
                     Gdx.input.isButtonJustPressed(Input.Buttons.LEFT));
+            draw();
+            return;
+        }
+
+        if (optionsOpen) {
+            options.handleInput(input);
             draw();
             return;
         }
@@ -339,6 +366,9 @@ public class GameScreen extends ScreenAdapter {
         hud.draw(batch, shapes, font);
         bonusChoice.draw(batch, shapes, font);
         pauseMenu.draw(batch, shapes, font);
+        if (optionsOpen) {
+            options.draw(batch, shapes, font);
+        }
 
         if (endTitle != null) {
             drawEndScreen();
