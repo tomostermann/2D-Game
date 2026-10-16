@@ -12,24 +12,19 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.hallowedblades.engine.GameAssets;
 import com.hallowedblades.engine.GameConfig;
-import com.hallowedblades.entities.Entity;
-import com.hallowedblades.entities.enemies.Ghost;
-import com.hallowedblades.entities.enemies.Skeleton;
 import com.hallowedblades.entities.player.Player;
 import com.hallowedblades.entities.player.PlayerClass;
 import com.hallowedblades.entities.player.PlayerFactory;
-import com.hallowedblades.entities.projectiles.GhostBolt;
 import com.hallowedblades.events.EventBus;
 import com.hallowedblades.input.AutoInputController;
 import com.hallowedblades.settings.Settings;
 import com.hallowedblades.world.CameraController;
 import com.hallowedblades.world.GameStage;
-import com.hallowedblades.entities.enemies.ExplodingPumpkin;
-import com.hallowedblades.entities.enemies.Wolf;
 import com.hallowedblades.events.CampClearedEvent;
+import com.hallowedblades.ui.EntityRenderer;
 import com.hallowedblades.ui.Hud;
-import com.hallowedblades.entities.boss.PumpkinBoss;
 import com.hallowedblades.events.BossKilledEvent;
 import com.hallowedblades.bonus.RunState;
 import com.hallowedblades.world.StageManager;
@@ -47,10 +42,6 @@ import java.util.List;
 
 import java.util.Random;
 import com.hallowedblades.entities.boss.Boss;
-import com.hallowedblades.entities.boss.SpiderBoss;
-import com.hallowedblades.entities.enemies.GiantSpider;
-import com.hallowedblades.entities.enemies.SmallSpider;
-import com.hallowedblades.world.Web;
 
 public class GameScreen extends ScreenAdapter {
     public static final boolean DEBUG = true;
@@ -67,6 +58,8 @@ public class GameScreen extends ScreenAdapter {
     private Player player;
     private SpriteBatch batch;
     private BitmapFont font;
+    private GameAssets assets;
+    private EntityRenderer entityRenderer;
     private Hud hud;
     private Boss boss;
 
@@ -117,6 +110,10 @@ public class GameScreen extends ScreenAdapter {
 
         batch = new SpriteBatch();
         font = new BitmapFont();
+        assets = new GameAssets();
+        assets.queueAll();
+        assets.finishLoading();
+        entityRenderer = new EntityRenderer(assets);
         pauseMenu = new PauseOverlay(this::quitToMenu, () -> { }, () -> false);
         pauseMenu.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         listenToEvents();
@@ -291,43 +288,11 @@ public class GameScreen extends ScreenAdapter {
         mapRenderer.setView(cameraController.getCamera());
         mapRenderer.render();
 
+        entityRenderer.draw(batch, shapes, cameraController.getCamera().combined, stage.getEntities(),
+                Gdx.graphics.getDeltaTime());
+
         shapes.setProjectionMatrix(cameraController.getCamera().combined);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
-        for (Entity entity : stage.getEntities()) {
-            if (entity instanceof Web) {
-                Rectangle web = entity.getBounds();
-                shapes.setColor(0.85f, 0.85f, 0.9f, 1f);
-                shapes.rect(web.x, web.y, web.width, web.height);
-            }
-        }
-        for (Entity entity : stage.getEntities()) {
-            if (entity instanceof Web) {
-                continue;
-            }
-            if (entity instanceof Skeleton) {
-                shapes.setColor(0.9f, 0.9f, 0.9f, 1f);
-            } else if (entity instanceof Ghost) {
-                shapes.setColor(0.5f, 0.8f, 1f, 1f);
-            } else if (entity instanceof GhostBolt) {
-                shapes.setColor(0.7f, 0.3f, 1f, 1f);
-            } else if (entity instanceof Wolf) {
-                shapes.setColor(0.5f, 0.5f, 0.5f, 1f);
-            } else if (entity instanceof ExplodingPumpkin) {
-                shapes.setColor(1f, 0.55f, 0f, 1f);
-            } else if (entity instanceof PumpkinBoss) {
-                shapes.setColor(0.8f, 0.3f, 0f, 1f);
-            } else if (entity instanceof SpiderBoss) {
-                shapes.setColor(0.35f, 0.1f, 0.45f, 1f);
-            } else if (entity instanceof GiantSpider) {
-                shapes.setColor(0.45f, 0.3f, 0.2f, 1f);
-            } else if (entity instanceof SmallSpider) {
-                shapes.setColor(0.15f, 0.15f, 0.15f, 1f);
-            } else {
-                shapes.setColor(1f, 0.2f, 0.2f, 1f);
-            }
-            Rectangle body = entity.getBounds();
-            shapes.rect(body.x, body.y, body.width, body.height);
-        }
         if (!stage.getBossGate().isOpen()) {
             Rectangle gate = stage.getBossGate().getBounds();
             shapes.setColor(0.6f, 0.1f, 0.1f, 1f);
@@ -389,5 +354,6 @@ public class GameScreen extends ScreenAdapter {
         shapes.dispose();
         batch.dispose();
         font.dispose();
+        assets.dispose();
     }
 }
