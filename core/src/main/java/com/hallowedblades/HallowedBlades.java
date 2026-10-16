@@ -6,9 +6,11 @@ import com.hallowedblades.engine.ScreenType;
 import com.hallowedblades.entities.player.PlayerClass;
 import com.hallowedblades.events.EventBus;
 import com.hallowedblades.screens.ClassSelectScreen;
+import com.hallowedblades.screens.EndScreen;
 import com.hallowedblades.screens.GameScreen;
 import com.hallowedblades.screens.MainMenuScreen;
 import com.hallowedblades.settings.Settings;
+import com.hallowedblades.world.RunResult;
 
 /**
  * Entry point shared by all platforms. Owns the objects that live as long as the application:
@@ -20,6 +22,7 @@ public class HallowedBlades extends Game {
     private EventBus eventBus;
     private GameStateManager screens;
     private PlayerClass selectedClass = PlayerClass.WARRIOR;
+    private RunResult lastResult;
 
     @Override
     public void create() {
@@ -32,7 +35,7 @@ public class HallowedBlades extends Game {
         screens.register(ScreenType.CLASS_SELECT, () -> new ClassSelectScreen(this));
         // screens.register(ScreenType.OPTIONS, () -> new OptionsScreen(this));
         screens.register(ScreenType.GAME, () -> new GameScreen(selectedClass));
-        // screens.register(ScreenType.END, () -> new EndScreen(this));
+        screens.register(ScreenType.END, () -> new EndScreen(this));
         screens.goTo(ScreenType.MAIN_MENU);
     }
 
@@ -61,5 +64,17 @@ public class HallowedBlades extends Game {
      */
     public void setSelectedClass(PlayerClass selectedClass) {
         this.selectedClass = selectedClass;
+    }
+
+    /** @return summary of the last finished run, shown by the end screen */
+    public RunResult getLastResult() {
+        return lastResult;
+    }
+
+    /**
+     * @param lastResult summary of the run that just ended
+     */
+    public void setLastResult(RunResult lastResult) {
+        this.lastResult = lastResult;
     }
 }

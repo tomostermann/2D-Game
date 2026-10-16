@@ -40,6 +40,10 @@ import com.hallowedblades.world.RunStats;
 import com.hallowedblades.bonus.BonusFactory;
 import com.hallowedblades.HallowedBlades;
 import com.hallowedblades.engine.ScreenType;
+import com.hallowedblades.bonus.Bonus;
+import com.hallowedblades.world.RunResult;
+import java.util.ArrayList;
+import java.util.List;
 
 import java.util.Random;
 import com.hallowedblades.entities.boss.Boss;
@@ -73,6 +77,7 @@ public class GameScreen extends ScreenAdapter {
     private Settings settings;
     private RunStats stats;
     private String endTitle = null;
+    private boolean victory;
     private BonusFactory bonusFactory;
     private BonusChoiceOverlay bonusChoice;
 
@@ -136,6 +141,7 @@ public class GameScreen extends ScreenAdapter {
     private void onBossKilled(BossKilledEvent event) {
         if (event.finalBoss()) {
             endTitle = "VICTOIRE !";
+            victory = true;
         } else {
             Gdx.app.log("GameScreen", "Boss vaincu ! Stage suivant");
             nextStageReady = true;
@@ -205,7 +211,26 @@ public class GameScreen extends ScreenAdapter {
             update(delta);
         }
 
+        if (endTitle != null && openEndScreen()) {
+            return;
+        }
+
         draw();
+    }
+
+    private boolean openEndScreen() {
+        if (!(Gdx.app.getApplicationListener() instanceof HallowedBlades game)
+                || !game.getScreens().isRegistered(ScreenType.END)) {
+            return false;
+        }
+        List<String> bonusNames = new ArrayList<>();
+        for (Bonus bonus : run.getActiveBonuses()) {
+            bonusNames.add(bonus.getName());
+        }
+        game.setLastResult(new RunResult(victory, run.getPlayerClass(), stats.getTimeText(),
+                stats.getEnemiesKilled(), bonusNames));
+        game.getScreens().goTo(ScreenType.END);
+        return true;
     }
 
     private void quitToMenu() {
