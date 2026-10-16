@@ -1,4 +1,5 @@
 package com.hallowedblades.screens;
+
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -36,6 +37,9 @@ import com.hallowedblades.events.EnemyKilledEvent;
 import com.hallowedblades.events.PlayerDiedEvent;
 import com.hallowedblades.input.GameAction;
 import com.hallowedblades.world.RunStats;
+import com.hallowedblades.bonus.BonusFactory;
+
+import java.util.Random;
 import com.hallowedblades.entities.boss.Boss;
 import com.hallowedblades.entities.boss.SpiderBoss;
 import com.hallowedblades.entities.enemies.GiantSpider;
@@ -66,12 +70,15 @@ public class GameScreen extends ScreenAdapter {
     private Settings settings;
     private RunStats stats;
     private String endTitle = null;
+    private BonusFactory bonusFactory;
+    private BonusChoiceOverlay bonusChoice;
 
     @Override
     public void show() {
         run = new RunState(PlayerClass.WARRIOR);
         stageManager = new StageManager(run);
         stats = new RunStats();
+        bonusFactory = BonusFactory.createDefault(new Random());
         stage = stageManager.createStage(new EventBus());
         boss = stageManager.getBoss();
 
@@ -107,6 +114,8 @@ public class GameScreen extends ScreenAdapter {
 
         hud = new Hud(player, stage.getEventBus(), stage.getCamps().size());
         hud.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        bonusChoice = new BonusChoiceOverlay(bonusFactory, run, stage.getEventBus());
+        bonusChoice.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
     private void onBossKilled(BossKilledEvent event) {
@@ -149,6 +158,15 @@ public class GameScreen extends ScreenAdapter {
     public void render(float delta) {
         if (endTitle != null && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
             restart();
+            return;
+        }
+
+        if (bonusChoice.isOpen() && endTitle == null) {
+            input.update();
+            bonusChoice.handleInput(input);
+            bonusChoice.handleMouse(Gdx.input.getX(), Gdx.input.getY(),
+                    Gdx.input.isButtonJustPressed(Input.Buttons.LEFT));
+            draw();
             return;
         }
 
@@ -261,6 +279,7 @@ public class GameScreen extends ScreenAdapter {
         shapes.end();
 
         hud.draw(batch, shapes, font);
+        bonusChoice.draw(batch, shapes, font);
 
         if (endTitle != null) {
             drawEndScreen();
@@ -285,7 +304,8 @@ public class GameScreen extends ScreenAdapter {
         float x = Gdx.graphics.getWidth() / 2f - 80;
         float y = Gdx.graphics.getHeight() / 2f + 40;
 
-        batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(),
+                Gdx.graphics.getHeight());
         batch.begin();
         font.draw(batch, endTitle, x, y);
         font.draw(batch, "Temps : " + stats.getTimeText(), x, y - 30);
@@ -298,6 +318,7 @@ public class GameScreen extends ScreenAdapter {
     public void resize(int width, int height) {
         viewport.update(width, height);
         hud.resize(width, height);
+        bonusChoice.resize(width, height);
     }
 
     @Override

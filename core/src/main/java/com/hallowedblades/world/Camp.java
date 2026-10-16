@@ -22,7 +22,7 @@ public class Camp {
             return false;
         }
         for (Enemy enemy : enemies) {
-            if (!enemy.isDead()) {
+            if (!enemy.isDead() && !enemy.isRemoved()) {
                 return false;
             }
         }

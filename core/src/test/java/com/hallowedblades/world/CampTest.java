@@ -51,6 +51,19 @@ class CampTest {
     }
 
     @Test
+    void explodedPumpkinCountsAsGone() {
+        Enemy pumpkin = EnemyFactory.create(EnemyType.PUMPKIN, 20, 0);
+        camp.addEnemy(pumpkin);
+        skeleton.takeDamage(1000, null);
+        wolf.takeDamage(1000, null);
+        assertFalse(camp.justCleared());
+
+        pumpkin.markForRemoval();
+
+        assertTrue(camp.justCleared());
+    }
+
+    @Test
     void factoryCreatesTheRightEnemy() {
         assertInstanceOf(Wolf.class, EnemyFactory.create(EnemyType.WOLF, 0, 0));
     }
