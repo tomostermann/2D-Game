@@ -1,0 +1,49 @@
+@startuml 5-sequence-bonus
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam sequenceMessageAlign center
+skinparam note {
+  BackgroundColor #FFF6D5
+  BorderColor #C9A227
+}
+title Hallowed Blades - UML final (5/5) : fin de camp -> choix de bonus
+
+actor Joueur
+participant GameScreen
+participant GameStage
+participant Camp
+participant EventBus
+participant BonusChoiceOverlay
+participant BonusFactory
+participant RunState
+participant Player
+participant Hud
+participant BossGate
+
+GameScreen -> GameStage : update(delta)
+GameStage -> GameStage : checkCamps()
+GameStage -> Camp : justCleared()
+Camp --> GameStage : true (tous les ennemis morts)
+GameStage -> EventBus : publish(CampClearedEvent(cleared, total))
+
+par l'EventBus prévient tous les abonnés
+  EventBus -> Hud : onEvent -> campsCleared = cleared
+  EventBus -> BossGate : onEvent -> ouverte si tous les camps sont vidés
+  EventBus -> BonusChoiceOverlay : onEvent -> open()
+end
+
+BonusChoiceOverlay -> BonusFactory : rollChoices(3, player)
+BonusFactory --> BonusChoiceOverlay : 3 bonus distincts (80 % stats / 20 % spéciaux)
+
+note over GameScreen : le jeu est en pause tant que\nl'overlay est ouvert
+loop chaque frame
+  GameScreen -> BonusChoiceOverlay : handleInput(input) / handleMouse(...)
+end
+Joueur -> BonusChoiceOverlay : gauche / droite puis valider\n(ou clic sur une carte)
+BonusChoiceOverlay -> BonusChoiceOverlay : confirm()
+BonusChoiceOverlay -> RunState : applyBonus(bonus)
+RunState -> Player : addBonus(bonus)
+Player -> Player : bonus.apply(this)\n(Decorator sur les stats ou effet immédiat)
+BonusChoiceOverlay --> GameScreen : fermé, la partie reprend
+GameScreen -> Hud : affiche les nouvelles stats
+@enduml
