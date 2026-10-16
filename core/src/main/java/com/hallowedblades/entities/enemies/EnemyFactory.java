@@ -10,6 +10,7 @@ public final class EnemyFactory {
             case GHOST -> new Ghost(x, y);
             case WOLF -> new Wolf(x, y);
             case PUMPKIN -> new ExplodingPumpkin(x, y);
+            case GIANT_SPIDER -> new GiantSpider(x, y);
         };
     }
 }
