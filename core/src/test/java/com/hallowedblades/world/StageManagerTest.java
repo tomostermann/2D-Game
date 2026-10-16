@@ -1,6 +1,8 @@
 package com.hallowedblades.world;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.hallowedblades.bonus.LifeSteal;
 import com.hallowedblades.bonus.RunState;
 import com.hallowedblades.entities.enemies.Skeleton;
@@ -52,5 +54,34 @@ class StageManagerTest {
         assertEquals(2, run.getStageNumber());
         assertSame(player, run.getPlayer());
         assertEquals(1, run.getPlayer().getBonuses().size());
+    }
+
+    @Test
+    void freeSpotIsKept() {
+        Vector2 wanted = new Vector2(130, 100);
+
+        Vector2 spot = StageManager.findFreeSpot(new Vector2(100, 100), wanted, 18f, bounds -> false);
+
+        assertEquals(wanted, spot);
+    }
+
+    @Test
+    void enemyInsideAnObstacleIsMovedTowardsTheCenter() {
+        Rectangle rock = new Rectangle(120, 90, 32, 32);
+        Vector2 center = new Vector2(100, 100);
+
+        Vector2 spot = StageManager.findFreeSpot(center, new Vector2(130, 100), 18f, rock::overlaps);
+
+        assertEquals(false, rock.overlaps(new Rectangle(spot.x - 9, spot.y - 9, 18, 18)));
+        assertEquals(true, spot.dst(center) < 30f);
+    }
+
+    @Test
+    void centerIsUsedWhenNothingIsFree() {
+        Vector2 center = new Vector2(100, 100);
+
+        Vector2 spot = StageManager.findFreeSpot(center, new Vector2(130, 100), 18f, bounds -> true);
+
+        assertEquals(center, spot);
     }
 }
