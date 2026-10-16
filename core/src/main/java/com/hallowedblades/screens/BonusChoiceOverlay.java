@@ -1,18 +1,12 @@
 package com.hallowedblades.screens;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.utils.Align;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hallowedblades.bonus.Bonus;
 import com.hallowedblades.bonus.BonusFactory;
-import com.hallowedblades.bonus.BonusRarity;
 import com.hallowedblades.bonus.RunState;
 import com.hallowedblades.events.CampClearedEvent;
 import com.hallowedblades.events.EventBus;
@@ -29,7 +23,8 @@ import java.util.List;
  * open, the game screen stops updating the world (the game is paused). It opens by itself when
  * a {@link CampClearedEvent} is published (Observer pattern) and draws its 3 bonuses from the
  * {@link BonusFactory}. Navigation: left / right actions (keyboard or gamepad) and confirm, or
- * the mouse (hover then click). The logic needs no window and is tested.</p>
+ * the mouse (hover then click). This class holds the logic and is tested without a window; the
+ * drawing is in {@link BonusChoiceRenderer}.</p>
  */
 public class BonusChoiceOverlay {
 
@@ -38,14 +33,9 @@ public class BonusChoiceOverlay {
     public static final float CARD_HEIGHT = 150f;
     public static final float CARD_GAP = 24f;
 
-    private static final Color SHADE = new Color(0f, 0f, 0f, 0.7f);
-    private static final Color CARD = new Color(0.16f, 0.12f, 0.22f, 1f);
-    private static final Color SELECTED = new Color(1f, 0.75f, 0.2f, 1f);
-    private static final Color SPECIAL = new Color(0.75f, 0.45f, 1f, 1f);
-
     private final BonusFactory factory;
     private final RunState run;
-    private final ScreenViewport viewport = new ScreenViewport();
+    private final BonusChoiceRenderer renderer = new BonusChoiceRenderer(this);
     private final List<Rectangle> cards = new ArrayList<>();
     private List<Bonus> choices = List.of();
     private int selected;
@@ -149,7 +139,7 @@ public class BonusChoiceOverlay {
      * @param clicked true if the left button was just pressed
      */
     public void handleMouse(int screenX, int screenY, boolean clicked) {
-        Vector2 point = viewport.unproject(new Vector2(screenX, screenY));
+        Vector2 point = renderer.toOverlay(screenX, screenY);
         handlePointer(point.x, point.y, clicked);
     }
 
@@ -209,56 +199,32 @@ public class BonusChoiceOverlay {
      * @param screenHeight window height in pixels
      */
     public void resize(int screenWidth, int screenHeight) {
-        viewport.update(screenWidth, screenHeight, true);
-        layout(viewport.getWorldWidth(), viewport.getWorldHeight());
+        renderer.resize(screenWidth, screenHeight);
+        layout(screenWidth, screenHeight);
     }
 
     /**
-     * Draws the overlay over the game. Does nothing when closed.
+     * Draws the overlay over the game. Does nothing when closed. The drawing itself is in
+     * {@link BonusChoiceRenderer}.
      *
      * @param batch  batch used for the texts
      * @param shapes shape renderer used for the cards
      * @param font   font of the texts
      */
     public void draw(SpriteBatch batch, ShapeRenderer shapes, BitmapFont font) {
-        if (!open) {
-            return;
+        if (open) {
+            renderer.draw(batch, shapes, font);
         }
-        viewport.apply();
-        Gdx.gl.glEnable(GL20.GL_BLEND);
-        shapes.setProjectionMatrix(viewport.getCamera().combined);
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.setColor(SHADE);
-        shapes.rect(0, 0, width, height);
-        for (int i = 0; i < choices.size(); i++) {
-            Rectangle card = cards.get(i);
-            shapes.setColor(i == selected ? SELECTED : rarityColor(choices.get(i)));
-            shapes.rect(card.x - 3f, card.y - 3f, card.width + 6f, card.height + 6f);
-            shapes.setColor(CARD);
-            shapes.rect(card.x, card.y, card.width, card.height);
-        }
-        shapes.end();
+    }
 
-        batch.setProjectionMatrix(viewport.getCamera().combined);
-        batch.begin();
-        float top = cards.get(0).y + CARD_HEIGHT;
-        font.setColor(Color.WHITE);
-        font.draw(batch, "Camp vaincu ! Choisis un bonus", 0, top + 50f, width, Align.center, false);
-        for (int i = 0; i < choices.size(); i++) {
-            Bonus bonus = choices.get(i);
-            Rectangle card = cards.get(i);
-            font.setColor(rarityColor(bonus));
-            font.draw(batch, bonus.getRarity() == BonusRarity.SPECIAL ? "SPECIAL" : "STAT",
-                card.x, card.y + card.height - 12f, card.width, Align.center, false);
-            font.setColor(Color.WHITE);
-            font.draw(batch, bonus.getName(), card.x, card.y + card.height - 40f, card.width, Align.center, false);
-            font.draw(batch, bonus.getDescription(), card.x + 12f, card.y + card.height - 72f,
-                card.width - 24f, Align.center, true);
-        }
-        font.draw(batch, getTakenText(), 0, cards.get(0).y - 30f, width, Align.center, true);
-        font.draw(batch, "Q / D (ou stick) pour choisir, Entree pour valider, ou clic sur une carte",
-            0, cards.get(0).y - 60f, width, Align.center, false);
-        batch.end();
+    /** @return width of the area used by the overlay */
+    public float getWidth() {
+        return width;
+    }
+
+    /** @return height of the area used by the overlay */
+    public float getHeight() {
+        return height;
     }
 
     /** @return text listing the bonuses already taken during the run */
@@ -275,9 +241,5 @@ public class BonusChoiceOverlay {
             text.append(taken.get(i).getName());
         }
         return text.toString();
-    }
-
-    private static Color rarityColor(Bonus bonus) {
-        return bonus.getRarity() == BonusRarity.SPECIAL ? SPECIAL : Color.GRAY;
     }
 }
