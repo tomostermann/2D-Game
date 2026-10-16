@@ -15,7 +15,6 @@ class KeyboardMouseControllerTest {
 
     private final FakeInput fake = new FakeInput();
     private final Settings settings = new Settings();
-    // Screen = world in tests, so mouse positions are easy to read.
     private final KeyboardMouseController controller =
         new KeyboardMouseController(fake.asInput(), settings, screen -> screen);
 

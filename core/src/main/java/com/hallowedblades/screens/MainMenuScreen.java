@@ -21,14 +21,17 @@ import com.hallowedblades.ui.MenuRenderer;
 /**
  * Entry point of the game: Jouer, Options, Quitter.
  *
- * <p>The buttons only ask the {@link GameStateManager} to change screen (State pattern), so this
+ * <p>The buttons only ask the {@link GameStateManager} to change screen, so this
  * screen does not know the other screen classes. Options stays greyed until the options screen
  * is registered.</p>
  */
 public class MainMenuScreen extends ScreenAdapter {
 
+    /** Width of a button. */
     public static final float BUTTON_WIDTH = 260f;
+    /** Height of a button. */
     public static final float BUTTON_HEIGHT = 44f;
+    /** Space between two buttons. */
     public static final float BUTTON_GAP = 14f;
 
     private final HallowedBlades game;
@@ -43,6 +46,8 @@ public class MainMenuScreen extends ScreenAdapter {
     private boolean disposed;
 
     /**
+     * Creates the Main menu screen.
+     *
      * @param game the game, which gives the settings and the screen manager
      */
     public MainMenuScreen(HallowedBlades game) {

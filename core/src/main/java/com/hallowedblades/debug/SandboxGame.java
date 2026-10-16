@@ -8,6 +8,10 @@ import com.badlogic.gdx.Game;
  */
 public class SandboxGame extends Game {
 
+    /** Creates the sandbox game. */
+    public SandboxGame() {
+    }
+
     @Override
     public void create() {
         setScreen(new SandboxScreen());

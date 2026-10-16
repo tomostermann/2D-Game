@@ -25,17 +25,29 @@ public class RunState {
         this.playerClass = playerClass;
     }
 
-    /** @return the class chosen for this run */
+    /**
+     * Returns the class chosen for this run.
+     *
+     * @return the class chosen for this run
+     */
     public PlayerClass getPlayerClass() {
         return playerClass;
     }
 
-    /** @return the current stage, starting at 1 */
+    /**
+     * Returns the current stage, starting at 1.
+     *
+     * @return the current stage, starting at 1
+     */
     public int getStageNumber() {
         return stageNumber;
     }
 
-    /** @return true if the current stage is the last one */
+    /**
+     * Returns true if the current stage is the last one.
+     *
+     * @return true if the current stage is the last one
+     */
     public boolean isFinalStage() {
         return stageNumber >= GameConfig.TOTAL_STAGES;
     }
@@ -45,7 +57,11 @@ public class RunState {
         stageNumber++;
     }
 
-    /** @return the player of this run, null until it is created */
+    /**
+     * Returns the player of this run, null until it is created.
+     *
+     * @return the player of this run, null until it is created
+     */
     public Player getPlayer() {
         return player;
     }
@@ -69,7 +85,11 @@ public class RunState {
         player.addBonus(bonus);
     }
 
-    /** @return the bonuses active for this run, in the order they were taken */
+    /**
+     * Returns the bonuses active for this run, in the order they were taken.
+     *
+     * @return the bonuses active for this run, in the order they were taken
+     */
     public List<Bonus> getActiveBonuses() {
         return player == null ? List.of() : player.getBonuses();
     }

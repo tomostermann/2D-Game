@@ -127,7 +127,6 @@ class PlayerAttackTest {
             assassin.update(1f / 60f);
         }
 
-        // 1 second of holding at 1.6 attacks per second: hits at 0 s and 0.625 s.
         float expected = ENEMY_HEALTH - 2 * Assassin.BASE_STATS.getDamage();
         assertEquals(expected, enemy.getHealth(), EPSILON);
     }

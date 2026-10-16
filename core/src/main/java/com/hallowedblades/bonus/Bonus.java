@@ -13,13 +13,25 @@ import com.hallowedblades.entities.player.Player;
  */
 public interface Bonus {
 
-    /** @return the name shown on the bonus screen */
+    /**
+     * Returns the name shown on the bonus screen.
+     *
+     * @return the name shown on the bonus screen
+     */
     String getName();
 
-    /** @return the description shown on the bonus screen */
+    /**
+     * Returns the description shown on the bonus screen.
+     *
+     * @return the description shown on the bonus screen
+     */
     String getDescription();
 
-    /** @return the category of the bonus */
+    /**
+     * Returns the category of the bonus.
+     *
+     * @return the category of the bonus
+     */
     BonusRarity getRarity();
 
     /**
@@ -30,6 +42,8 @@ public interface Bonus {
     void apply(Player player);
 
     /**
+     * Tells if the bonus is used once when it is chosen.
+     *
      * @return true for a bonus used right away and not kept in the active bonuses (the heal)
      */
     default boolean isInstant() {
@@ -76,7 +90,6 @@ public interface Bonus {
      * @param dealt  health removed from the target
      */
     default void onDamageDealt(Player player, Damageable target, float dealt) {
-        // Nothing by default.
     }
 
     /**

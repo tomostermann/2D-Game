@@ -16,6 +16,10 @@ public abstract class StatBonus implements Bonus {
     /** +15 % for every stat bonus. */
     public static final float PERCENT = 0.15f;
 
+    /** Creates a stat bonus, called by the subclasses. */
+    protected StatBonus() {
+    }
+
     @Override
     public BonusRarity getRarity() {
         return BonusRarity.STAT;
@@ -27,6 +31,8 @@ public abstract class StatBonus implements Bonus {
     }
 
     /**
+     * Wraps the stats in the decorator of this bonus.
+     *
      * @param stats current stats of the player
      * @return the same stats with this bonus on top
      */

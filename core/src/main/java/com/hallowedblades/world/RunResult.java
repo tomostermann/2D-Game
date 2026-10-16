@@ -24,12 +24,20 @@ public record RunResult(boolean victory, PlayerClass playerClass, String time, i
         bonusNames = List.copyOf(bonusNames);
     }
 
-    /** @return "VICTOIRE !" or "GAME OVER" */
+    /**
+     * Returns "VICTOIRE !" or "GAME OVER".
+     *
+     * @return "VICTOIRE !" or "GAME OVER"
+     */
     public String getTitle() {
         return victory ? "VICTOIRE !" : "GAME OVER";
     }
 
-    /** @return the lines of the summary shown under the title */
+    /**
+     * Returns the lines of the summary shown under the title.
+     *
+     * @return the lines of the summary shown under the title
+     */
     public List<String> getSummaryLines() {
         List<String> lines = new ArrayList<>();
         lines.add("Classe : " + playerClass.getDisplayName());

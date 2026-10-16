@@ -8,7 +8,11 @@ package com.hallowedblades.events;
  */
 public record CampClearedEvent(int campsCleared, int totalCamps) implements GameEvent {
 
-    /** @return true if this was the last camp, which opens the boss gate */
+    /**
+     * Returns true if this was the last camp, which opens the boss gate.
+     *
+     * @return true if this was the last camp, which opens the boss gate
+     */
     public boolean allCampsCleared() {
         return campsCleared >= totalCamps;
     }

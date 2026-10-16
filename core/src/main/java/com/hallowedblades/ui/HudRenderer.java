@@ -26,6 +26,8 @@ public class HudRenderer {
     private final ScreenViewport viewport = new ScreenViewport();
 
     /**
+     * Creates the Hud renderer.
+     *
      * @param hud HUD to draw
      */
     public HudRenderer(Hud hud) {

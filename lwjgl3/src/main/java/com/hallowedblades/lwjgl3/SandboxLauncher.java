@@ -7,7 +7,7 @@ import com.hallowedblades.debug.SandboxGame;
 /** Launches the sandbox window ({@code ./gradlew sandbox}), separate from the real game. */
 public class SandboxLauncher {
     public static void main(String[] args) {
-        if (StartupHelper.startNewJvmIfRequired()) return; // macOS support, same as Lwjgl3Launcher.
+        if (StartupHelper.startNewJvmIfRequired()) return;
         Lwjgl3ApplicationConfiguration configuration = new Lwjgl3ApplicationConfiguration();
         configuration.setTitle("Hallowed Blades - Sandbox");
         configuration.useVsync(true);

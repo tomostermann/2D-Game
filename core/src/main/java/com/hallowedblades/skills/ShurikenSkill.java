@@ -16,13 +16,21 @@ import java.util.Set;
  */
 public class ShurikenSkill implements Skill {
 
+    /** Cooldown, in seconds, before the cooldown bonuses. */
     public static final float COOLDOWN = 3f;
+    /** Number of shurikens thrown. */
     public static final int COUNT = 3;
+    /** Angle between two shurikens, in degrees. */
     public static final float SPREAD_ANGLE = 15f;
+    /** Damage of a shuriken, as a part of the assassin damage. */
     public static final float DAMAGE_RATIO = 0.5f;
 
     private Player user;
     private float remainingCooldown;
+
+    /** Creates the Shuriken skill, ready to use. */
+    public ShurikenSkill() {
+    }
 
     @Override
     public String getName() {

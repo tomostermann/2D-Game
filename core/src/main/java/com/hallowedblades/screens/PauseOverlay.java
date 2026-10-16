@@ -15,12 +15,15 @@ import java.util.function.BooleanSupplier;
  * <p>It is an overlay and not a screen: changing screen would destroy the game, and the game
  * must resume exactly where it stopped. While it is open, the game screen stops updating the
  * world. Escape (or the gamepad Menu button) opens it, Escape / B or "Reprendre" closes it. The
- * buttons are a {@link Menu} (Command pattern). No drawing here, see {@link PauseRenderer}.</p>
+ * buttons are a {@link Menu}. No drawing here, see {@link PauseRenderer}.</p>
  */
 public class PauseOverlay {
 
+    /** Width of a button. */
     public static final float BUTTON_WIDTH = 260f;
+    /** Height of a button. */
     public static final float BUTTON_HEIGHT = 44f;
+    /** Space between two buttons. */
     public static final float BUTTON_GAP = 14f;
 
     private final Menu menu;
@@ -28,6 +31,8 @@ public class PauseOverlay {
     private boolean open;
 
     /**
+     * Creates the Pause overlay.
+     *
      * @param onQuit           leaves the game (back to the main menu)
      * @param onOptions        opens the options
      * @param optionsAvailable tells whether the options can be opened from the pause
@@ -52,12 +57,20 @@ public class PauseOverlay {
         open = false;
     }
 
-    /** @return true while the game is paused */
+    /**
+     * Returns true while the game is paused.
+     *
+     * @return true while the game is paused
+     */
     public boolean isOpen() {
         return open;
     }
 
-    /** @return the buttons of the pause */
+    /**
+     * Returns the buttons of the pause.
+     *
+     * @return the buttons of the pause
+     */
     public Menu getMenu() {
         return menu;
     }

@@ -19,19 +19,26 @@ import java.util.Locale;
  * In-game HUD: health bar, skills with their cooldown, camps left, active bonuses and the boss
  * health bar during the boss fight.
  *
- * <p>The camps and the boss come from the event bus (Observer pattern): the HUD listens to
+ * <p>The camps and the boss come from the event bus: it listens to
  * {@link CampClearedEvent} and {@link BossKilledEvent} and never asks the stage. The player
  * values (health, skills, bonuses) are read every frame. This class holds the logic and is tested
  * without a window; the drawing is in {@link HudRenderer}.</p>
  */
 public class Hud {
 
+    /** Space between the HUD and the window border. */
     public static final float MARGIN = 16f;
+    /** Width of the health bar. */
     public static final float HEALTH_WIDTH = 220f;
+    /** Height of the health bar. */
     public static final float HEALTH_HEIGHT = 16f;
+    /** Width of a skill bar. */
     public static final float SKILL_WIDTH = 104f;
+    /** Height of a skill bar. */
     public static final float SKILL_HEIGHT = 8f;
+    /** Width of the boss bar. */
     public static final float BOSS_WIDTH = 420f;
+    /** Height of the boss bar. */
     public static final float BOSS_HEIGHT = 14f;
 
     private final Player player;
@@ -72,37 +79,65 @@ public class Hud {
         bossName = null;
     }
 
-    /** @return true while the boss bar must be drawn */
+    /**
+     * Returns true while the boss bar must be drawn.
+     *
+     * @return true while the boss bar must be drawn
+     */
     public boolean isBossBarVisible() {
         return boss != null && !boss.isDead();
     }
 
-    /** @return boss health between 0 and 1, 0 when there is no boss */
+    /**
+     * Returns the boss health between 0 and 1, 0 when there is no boss.
+     *
+     * @return boss health between 0 and 1, 0 when there is no boss
+     */
     public float getBossHealthRatio() {
         return isBossBarVisible() ? ratio(boss.getHealth(), boss.getMaxHealth()) : 0f;
     }
 
-    /** @return player health between 0 and 1 */
+    /**
+     * Returns the player health between 0 and 1.
+     *
+     * @return player health between 0 and 1
+     */
     public float getHealthRatio() {
         return ratio(player.getHealth(), player.getMaxHealth());
     }
 
-    /** @return text written on the health bar, for example "PV 120 / 150" */
+    /**
+     * Returns the text written on the health bar, for example "PV 120 / 150".
+     *
+     * @return text written on the health bar, for example "PV 120 / 150"
+     */
     public String getHealthText() {
         return String.format(Locale.ROOT, "PV %.0f / %.0f", player.getHealth(), player.getMaxHealth());
     }
 
-    /** @return number of camps not cleared yet */
+    /**
+     * Returns the number of camps not cleared yet.
+     *
+     * @return number of camps not cleared yet
+     */
     public int getCampsLeft() {
         return Math.max(0, totalCamps - campsCleared);
     }
 
-    /** @return text of the camps counter, for example "Camps restants : 2 / 3" */
+    /**
+     * Returns the text of the camps counter, for example "Camps restants : 2 / 3".
+     *
+     * @return text of the camps counter, for example "Camps restants : 2 / 3"
+     */
     public String getCampsText() {
         return "Camps restants : " + getCampsLeft() + " / " + totalCamps;
     }
 
-    /** @return names of the active bonuses, in the order they were taken */
+    /**
+     * Returns the names of the active bonuses, in the order they were taken.
+     *
+     * @return names of the active bonuses, in the order they were taken
+     */
     public List<String> getBonusNames() {
         List<String> names = new ArrayList<>();
         for (Bonus bonus : player.getBonuses()) {
@@ -112,6 +147,8 @@ public class Hud {
     }
 
     /**
+     * Gives the text shown for a skill.
+     *
      * @param key   key shown before the name ("A" or "E")
      * @param skill skill to describe, may be null
      * @return text of a skill, for example "[A] Charge  prete" or "[E] Tournoiement  3.2 s"
@@ -125,6 +162,8 @@ public class Hud {
     }
 
     /**
+     * Gives how much of the cooldown of a skill is done.
+     *
      * @param skill skill to describe, may be null
      * @return part of the cooldown already done, between 0 and 1 (1 = ready)
      */
@@ -160,12 +199,20 @@ public class Hud {
         renderer.draw(batch, shapes, font);
     }
 
-    /** @return the boss name shown above its bar, null when hidden */
+    /**
+     * Returns the boss name shown above its bar, null when hidden.
+     *
+     * @return the boss name shown above its bar, null when hidden
+     */
     public String getBossName() {
         return bossName;
     }
 
-    /** @return the player shown by the HUD */
+    /**
+     * Returns the player shown by the HUD.
+     *
+     * @return the player shown by the HUD
+     */
     public Player getPlayer() {
         return player;
     }

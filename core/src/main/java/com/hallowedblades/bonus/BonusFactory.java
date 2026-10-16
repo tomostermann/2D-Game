@@ -90,17 +90,29 @@ public class BonusFactory {
             random);
     }
 
-    /** @return the stat bonus constructors */
+    /**
+     * Returns the stat bonus constructors.
+     *
+     * @return the stat bonus constructors
+     */
     protected List<Supplier<Bonus>> getStatPool() {
         return statPool;
     }
 
-    /** @return the special bonus constructors */
+    /**
+     * Returns the special bonus constructors.
+     *
+     * @return the special bonus constructors
+     */
     protected List<Supplier<Bonus>> getSpecialPool() {
         return specialPool;
     }
 
-    /** @return the random generator */
+    /**
+     * Returns the random generator.
+     *
+     * @return the random generator
+     */
     protected Random getRandom() {
         return random;
     }

@@ -175,7 +175,6 @@ class GameCharacterTest {
 
         @Override
         public void apply(Player player) {
-            // Nothing.
         }
     }
 }

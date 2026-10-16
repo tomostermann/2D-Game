@@ -31,22 +31,38 @@ public final class StatusEffect {
         remaining -= delta;
     }
 
-    /** @return true when the effect is over */
+    /**
+     * Returns true when the effect is over.
+     *
+     * @return true when the effect is over
+     */
     public boolean isExpired() {
         return remaining <= 0;
     }
 
-    /** @return the kind of effect */
+    /**
+     * Returns the kind of effect.
+     *
+     * @return the kind of effect
+     */
     public StatusEffectType getType() {
         return type;
     }
 
-    /** @return the strength of the effect */
+    /**
+     * Returns the strength of the effect.
+     *
+     * @return the strength of the effect
+     */
     public float getMagnitude() {
         return magnitude;
     }
 
-    /** @return the remaining time, in seconds */
+    /**
+     * Returns the remaining time, in seconds.
+     *
+     * @return the remaining time, in seconds
+     */
     public float getRemaining() {
         return remaining;
     }

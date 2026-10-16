@@ -49,6 +49,8 @@ public class EntityRenderer {
     private float time;
 
     /**
+     * Creates the Entity renderer.
+     *
      * @param assets loaded assets of the game
      */
     public EntityRenderer(GameAssets assets) {

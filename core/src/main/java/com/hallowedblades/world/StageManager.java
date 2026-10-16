@@ -12,8 +12,13 @@ import com.hallowedblades.events.EventBus;
 import com.hallowedblades.settings.Settings;
 import java.util.function.Predicate;
 
+/**
+ * Builds the stages of a run: the camps and their enemies, the boss, and the difficulty, which
+ * grows with each stage.
+ */
 public class StageManager {
 
+    /** Difficulty added at each new stage: +50 % health and damage. */
     public static final float DIFFICULTY_PER_STAGE = 0.5f;
     /** Number of tries to move an enemy out of an obstacle, towards the center of its camp. */
     public static final int SPAWN_STEPS = 10;
@@ -22,15 +27,32 @@ public class StageManager {
     private Boss boss;
     private Settings settings;
 
+    /**
+     * Creates the stage manager with the default settings.
+     *
+     * @param run run being played
+     */
     public StageManager(RunState run) {
         this(run, new Settings());
     }
 
+    /**
+     * Creates the stage manager.
+     *
+     * @param run      run being played
+     * @param settings settings that give the difficulty
+     */
     public StageManager(RunState run, Settings settings) {
         this.run = run;
         this.settings = settings;
     }
 
+    /**
+     * Creates the current stage of the run with its camps and its boss.
+     *
+     * @param eventBus bus of the game events
+     * @return the new stage
+     */
     public GameStage createStage(EventBus eventBus) {
         GameStage stage = new GameStage("maps/map.tmx", eventBus);
 
@@ -105,14 +127,29 @@ public class StageManager {
         enemy.heal(enemy.getMaxHealth());
     }
 
+    /**
+     * Returns the multiplier of the current stage.
+     *
+     * @return 1 at stage 1, then +0.5 per stage
+     */
     public float getDifficulty() {
         return 1f + (run.getStageNumber() - 1) * DIFFICULTY_PER_STAGE;
     }
 
+    /**
+     * Returns the number of enemies added to each camp.
+     *
+     * @return 0 at stage 1, then 1 more per stage
+     */
     public int getExtraEnemies() {
         return run.getStageNumber() - 1;
     }
 
+    /**
+     * Returns the boss of the last stage created.
+     *
+     * @return the boss
+     */
     public Boss getBoss() {
         return boss;
     }

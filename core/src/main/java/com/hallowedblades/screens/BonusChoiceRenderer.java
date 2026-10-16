@@ -30,6 +30,8 @@ public class BonusChoiceRenderer {
     private final ScreenViewport viewport = new ScreenViewport();
 
     /**
+     * Creates the Bonus choice renderer.
+     *
      * @param overlay overlay to draw
      */
     public BonusChoiceRenderer(BonusChoiceOverlay overlay) {

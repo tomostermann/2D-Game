@@ -9,19 +9,39 @@ package com.hallowedblades.entities;
  */
 public interface Stats {
 
-    /** @return maximum health */
+    /**
+     * Returns the maximum health.
+     *
+     * @return maximum health
+     */
     float getMaxHealth();
 
-    /** @return damage of a basic attack */
+    /**
+     * Returns the damage of a basic attack.
+     *
+     * @return damage of a basic attack
+     */
     float getDamage();
 
-    /** @return defense, see {@link GameCharacter#takeDamage(float, GameCharacter)} for the formula */
+    /**
+     * Returns the defense, see {@link GameCharacter#takeDamage(float, GameCharacter)} for the formula.
+     *
+     * @return defense, see {@link GameCharacter#takeDamage(float, GameCharacter)} for the formula
+     */
     float getDefense();
 
-    /** @return movement speed, in world units per second */
+    /**
+     * Returns the movement speed, in world units per second.
+     *
+     * @return movement speed, in world units per second
+     */
     float getMoveSpeed();
 
-    /** @return basic attacks per second */
+    /**
+     * Returns the number of basic attacks per second.
+     *
+     * @return basic attacks per second
+     */
     float getAttackSpeed();
 
     /**

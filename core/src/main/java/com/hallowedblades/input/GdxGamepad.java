@@ -17,6 +17,10 @@ public class GdxGamepad implements Gamepad {
     private static final int RIGHT_TRIGGER_AXIS = 5;
     private static final float TRIGGER_THRESHOLD = 0.5f;
 
+    /** Creates a gamepad that reads the current LibGDX controller. */
+    public GdxGamepad() {
+    }
+
     @Override
     public boolean isConnected() {
         Controller controller = Controllers.getCurrent();

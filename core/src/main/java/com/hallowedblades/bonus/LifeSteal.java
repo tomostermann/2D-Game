@@ -2,8 +2,14 @@ package com.hallowedblades.bonus;
 import com.hallowedblades.entities.Damageable;
 import com.hallowedblades.entities.player.Player;
 
+/** Special bonus: the player heals a part of the damage it deals. */
 public class LifeSteal implements Bonus {
+    /** Part of the damage dealt that is healed. */
     public static final float PERCENT = 0.05f;
+
+    /** Creates the Life steal bonus. */
+    public LifeSteal() {
+    }
 
     @Override
     public String getName() {

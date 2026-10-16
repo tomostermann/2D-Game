@@ -12,13 +12,17 @@ import java.util.function.BooleanSupplier;
 /**
  * Vertical list of buttons shared by every menu (main menu, pause, class choice, end screen).
  *
- * <p>Each button holds the action to run as a {@link Runnable} (Command pattern): the menu only
+ * <p>Each button holds the action to run as a {@link Runnable}: the menu only
  * knows "run the action of the selected button", never what it does. Navigation: up / down
  * actions and confirm (keyboard or gamepad through {@link InputController}), or the mouse
  * (hover then click). A button can be disabled, for example "Options" while that screen does not
  * exist. No drawing here, see {@link MenuRenderer}, so the menu is tested without a window.</p>
  */
 public class Menu {
+
+    /** Creates an empty menu. */
+    public Menu() {
+    }
 
     /** One button of the menu. */
     public static final class Item {
@@ -33,17 +37,29 @@ public class Menu {
             this.enabled = enabled;
         }
 
-        /** @return text of the button */
+        /**
+         * Returns the text of the button.
+         *
+         * @return text of the button
+         */
         public String getLabel() {
             return label;
         }
 
-        /** @return true if the button can be used */
+        /**
+         * Returns true if the button can be used.
+         *
+         * @return true if the button can be used
+         */
         public boolean isEnabled() {
             return enabled.getAsBoolean();
         }
 
-        /** @return position and size of the button, set by {@link Menu#layout} */
+        /**
+         * Returns the position and size of the button, set by {@link Menu#layout}.
+         *
+         * @return position and size of the button, set by {@link Menu#layout}
+         */
         public Rectangle getBounds() {
             return bounds;
         }
@@ -91,12 +107,20 @@ public class Menu {
         return this;
     }
 
-    /** @return the buttons, top to bottom */
+    /**
+     * Returns the buttons, top to bottom.
+     *
+     * @return the buttons, top to bottom
+     */
     public List<Item> getItems() {
         return Collections.unmodifiableList(items);
     }
 
-    /** @return index of the highlighted button */
+    /**
+     * Returns the index of the highlighted button.
+     *
+     * @return index of the highlighted button
+     */
     public int getSelectedIndex() {
         return selected;
     }

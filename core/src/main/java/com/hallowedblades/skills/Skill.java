@@ -10,7 +10,11 @@ import com.hallowedblades.entities.player.Player;
  */
 public interface Skill {
 
-    /** @return the name shown in the HUD */
+    /**
+     * Returns the name shown in the HUD.
+     *
+     * @return the name shown in the HUD
+     */
     String getName();
 
     /**
@@ -29,18 +33,32 @@ public interface Skill {
     void update(float delta);
 
     /**
+     * Tells if the player cannot use the basic attack right now.
+     *
      * @return true while the skill prevents the basic attack (Whirlwind). False by default.
      */
     default boolean blocksBasicAttack() {
         return false;
     }
 
-    /** @return true if the skill can be used */
+    /**
+     * Returns true if the skill can be used.
+     *
+     * @return true if the skill can be used
+     */
     boolean isReady();
 
-    /** @return the full cooldown, in seconds, used by the HUD */
+    /**
+     * Returns the full cooldown, in seconds, used by the HUD.
+     *
+     * @return the full cooldown, in seconds, used by the HUD
+     */
     float getCooldown();
 
-    /** @return the time left before the skill is ready, in seconds, 0 when ready */
+    /**
+     * Returns the time left before the skill is ready, in seconds, 0 when ready.
+     *
+     * @return the time left before the skill is ready, in seconds, 0 when ready
+     */
     float getRemainingCooldown();
 }

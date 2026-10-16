@@ -13,13 +13,23 @@ import com.hallowedblades.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Options shown on the options screen and in the pause: volume, difficulty and movement keys. The
+ * settings are saved when it is closed.
+ */
 public class OptionsMenu {
 
+    /** Line of the volume. */
     public static final int VOLUME = 0;
+    /** Line of the difficulty. */
     public static final int DIFFICULTY = 1;
+    /** Line of the movement keys. */
     public static final int CONTROLS = 2;
+    /** Line of the back button. */
     public static final int BACK = 3;
+    /** Number of lines. */
     public static final int LINE_COUNT = 4;
+    /** Volume change for one press. */
     public static final float VOLUME_STEP = 0.1f;
 
     private Settings settings;
@@ -27,11 +37,22 @@ public class OptionsMenu {
     private int selected = 0;
     private Matrix4 projection = new Matrix4();
 
+    /**
+     * Creates the options menu.
+     *
+     * @param settings settings to change
+     * @param onBack   action run when the menu is closed
+     */
     public OptionsMenu(Settings settings, Runnable onBack) {
         this.settings = settings;
         this.onBack = onBack;
     }
 
+    /**
+     * Reads the commands: up and down choose a line, left and right change its value, back closes.
+     *
+     * @param input input of the player
+     */
     public void handleInput(InputController input) {
         if (input.isJustPressed(GameAction.MOVE_UP)) {
             selectPrevious();
@@ -58,22 +79,39 @@ public class OptionsMenu {
         }
     }
 
+    /** Selects the next line, back to the first after the last. */
     public void selectNext() {
         selected = (selected + 1) % LINE_COUNT;
     }
 
+    /** Selects the previous line, back to the last before the first. */
     public void selectPrevious() {
         selected = (selected + LINE_COUNT - 1) % LINE_COUNT;
     }
 
+    /**
+     * Selects a line.
+     *
+     * @param line line to select
+     */
     public void select(int line) {
         selected = line;
     }
 
+    /**
+     * Returns the selected line.
+     *
+     * @return the index of the line
+     */
     public int getSelected() {
         return selected;
     }
 
+    /**
+     * Changes the value of the selected line.
+     *
+     * @param direction 1 to increase, -1 to decrease
+     */
     public void changeValue(int direction) {
         if (selected == VOLUME) {
             settings.setMasterVolume(settings.getMasterVolume() + direction * VOLUME_STEP);
@@ -86,11 +124,17 @@ public class OptionsMenu {
         }
     }
 
+    /** Saves the settings and closes the menu. */
     public void back() {
         settings.save();
         onBack.run();
     }
 
+    /**
+     * Returns the text of each line.
+     *
+     * @return the lines, in order
+     */
     public List<String> getLines() {
         List<String> lines = new ArrayList<>();
         lines.add("Volume : " + Math.round(settings.getMasterVolume() * 100) + " %");
@@ -108,6 +152,13 @@ public class OptionsMenu {
         };
     }
 
+    /**
+     * Draws the menu in the middle of the window.
+     *
+     * @param batch  batch used for the text
+     * @param shapes renderer used for the background
+     * @param font   font of the text
+     */
     public void draw(SpriteBatch batch, ShapeRenderer shapes, BitmapFont font) {
         float width = Gdx.graphics.getWidth();
         float height = Gdx.graphics.getHeight();

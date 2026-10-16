@@ -18,7 +18,6 @@ final class ScriptedInput implements InputController {
 
     @Override
     public void update() {
-        // Nothing to read.
     }
 
     @Override

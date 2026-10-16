@@ -1,9 +1,15 @@
 package com.hallowedblades.bonus;
 import com.hallowedblades.entities.player.Player;
 
+/** Special bonus: once per run, the player survives a lethal hit with part of its health. */
 public class SecondChance implements Bonus {
+    /** Part of the maximum health given back. */
     public static final float HEALTH_RESTORED = 0.3f;
     private boolean used = false;
+
+    /** Creates the Second chance bonus. */
+    public SecondChance() {
+    }
 
     @Override
     public String getName() {
@@ -34,6 +40,11 @@ public class SecondChance implements Bonus {
         return true;
     }
 
+    /**
+     * Tells if the second chance was already used.
+     *
+     * @return true once used
+     */
     public boolean isUsed() {
         return used;
     }

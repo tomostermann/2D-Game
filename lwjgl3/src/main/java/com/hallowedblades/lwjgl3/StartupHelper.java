@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// Note, the above license and copyright applies to this file only.
 package com.hallowedblades.lwjgl3;
 
 import com.badlogic.gdx.Version;
@@ -105,14 +104,8 @@ public class StartupHelper {
 		String osName = System.getProperty("os.name").toLowerCase(Locale.ROOT);
 		if (osName.contains("mac")) return startNewJvm0(/*isMac =*/ true, inheritIO);
 		if (osName.contains("windows")) {
-			// Here, we are trying to work around an issue with how LWJGL3 loads its extracted .dll files.
-			// By default, LWJGL3 extracts to the directory specified by "java.io.tmpdir": usually, the user's home.
-			// If the user's name has non-ASCII (or some non-alphanumeric) characters in it, that would fail.
-			// By extracting to the relevant "ProgramData" folder, which is usually "C:\ProgramData", we avoid this.
-			// We also temporarily change the "user.name" property to one without any chars that would be invalid.
-			// We revert our changes immediately after loading LWJGL3 natives.
 			String programData = System.getenv("ProgramData");
-			if (programData == null) programData = "C:\\Temp"; // if ProgramData isn't set, try some fallback.
+			if (programData == null) programData = "C:\\Temp";
 			String prevTmpDir = System.getProperty("java.io.tmpdir", programData);
 			String prevUser = System.getProperty("user.name", "libGDX_User");
 			System.setProperty("java.io.tmpdir", programData + "\\libGDX-temp");
@@ -147,15 +140,11 @@ public class StartupHelper {
 	public static boolean startNewJvm0(boolean isMac, boolean inheritIO) {
 		long processID = getProcessID(isMac);
 		if (!isMac) {
-			// No need to restart non-NVIDIA Linux
 			if (!isLinuxNvidia()) return false;
-			// check whether __GL_THREADED_OPTIMIZATIONS is already disabled
 			if ("0".equals(System.getenv("__GL_THREADED_OPTIMIZATIONS"))) return false;
 		} else {
-			// There is no need for -XstartOnFirstThread on Graal native image
 			if (!System.getProperty("org.graalvm.nativeimage.imagecode", "").isEmpty()) return false;
 
-			// Checks if we are already on the main thread, such as from running via Construo.
 			long objcMsgSend = ObjCRuntime.getLibrary().getFunctionAddress("objc_msgSend");
 			long nsThread = ObjCRuntime.objc_getClass("NSThread");
 			long currentThread = JNI.invokePPP(nsThread, ObjCRuntime.sel_getUid("currentThread"), objcMsgSend);
@@ -165,19 +154,13 @@ public class StartupHelper {
 			if ("1".equals(System.getenv("JAVA_STARTED_ON_FIRST_THREAD_" + processID))) return false;
 		}
 
-		// Check whether this JVM process is a child JVM process already.
-		// This state shouldn't usually be reachable, but this stops us from endlessly spawning new child JVM processes.
 		if ("true".equals(System.getProperty(JVM_RESTARTED_ARG))) {
 			System.err.println(CHILD_LOOP_ERR_MSG);
 			return false;
 		}
 
-		// Spawn the child JVM process with updated environment variables or JVM args
 		List<String> jvmArgs = new ArrayList<>();
-		// The following line is used assuming you target Java 8, the minimum for LWJGL3.
 		String javaExecPath = System.getProperty("java.home") + "/bin/java";
-		// If targeting Java 9 or higher, you could use the following instead of the above line:
-		//String javaExecPath = ProcessHandle.current().info().command().orElseThrow()
 		if (!(new File(javaExecPath).exists())) {
 			System.err.println(getJreErrMsg(isMac));
 			return false;
@@ -208,7 +191,6 @@ public class StartupHelper {
 			else processBuilder.inheritIO().start().waitFor();
 		} catch (Exception e) {
 			System.err.println("There was a problem restarting the JVM.");
-			// noinspection CallToPrintStackTrace
 			e.printStackTrace();
 		}
 
