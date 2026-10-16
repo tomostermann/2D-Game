@@ -9,6 +9,7 @@ import com.hallowedblades.screens.ClassSelectScreen;
 import com.hallowedblades.screens.EndScreen;
 import com.hallowedblades.screens.GameScreen;
 import com.hallowedblades.screens.MainMenuScreen;
+import com.hallowedblades.screens.OptionsScreen;
 import com.hallowedblades.settings.Settings;
 import com.hallowedblades.world.RunResult;
 
@@ -27,13 +28,14 @@ public class HallowedBlades extends Game {
     @Override
     public void create() {
         settings = new Settings();
+        settings.load();
         eventBus = new EventBus();
         screens = new GameStateManager(this);
 
         // Uncomment your line when your screen exists (one line each = no merge conflict).
         screens.register(ScreenType.MAIN_MENU, () -> new MainMenuScreen(this));
         screens.register(ScreenType.CLASS_SELECT, () -> new ClassSelectScreen(this));
-        // screens.register(ScreenType.OPTIONS, () -> new OptionsScreen(this));
+        screens.register(ScreenType.OPTIONS, () -> new OptionsScreen(this));
         screens.register(ScreenType.GAME, () -> new GameScreen(selectedClass));
         screens.register(ScreenType.END, () -> new EndScreen(this));
         screens.goTo(ScreenType.MAIN_MENU);

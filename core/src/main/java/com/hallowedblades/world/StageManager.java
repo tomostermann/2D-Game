@@ -8,6 +8,7 @@ import com.hallowedblades.entities.enemies.Enemy;
 import com.hallowedblades.entities.enemies.EnemyFactory;
 import com.hallowedblades.entities.enemies.EnemyType;
 import com.hallowedblades.events.EventBus;
+import com.hallowedblades.settings.Settings;
 
 public class StageManager {
 
@@ -15,9 +16,15 @@ public class StageManager {
 
     private RunState run;
     private Boss boss;
+    private Settings settings;
 
     public StageManager(RunState run) {
+        this(run, new Settings());
+    }
+
+    public StageManager(RunState run, Settings settings) {
         this.run = run;
+        this.settings = settings;
     }
 
     public GameStage createStage(EventBus eventBus) {
@@ -63,7 +70,7 @@ public class StageManager {
     }
 
     private void makeStronger(Enemy enemy) {
-        enemy.setStats(new DifficultyStats(enemy.getStats(), getDifficulty()));
+        enemy.setStats(new DifficultyStats(enemy.getStats(), getDifficulty(), settings));
         enemy.heal(enemy.getMaxHealth());
     }
 
