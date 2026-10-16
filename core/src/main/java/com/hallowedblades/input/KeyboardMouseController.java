@@ -31,6 +31,9 @@ public class KeyboardMouseController implements InputController {
      * validated the previous screen, for example) is not seen as "just pressed".
      */
     private boolean started;
+    private boolean active;
+    private int lastMouseX;
+    private int lastMouseY;
 
     /**
      * Creates the controller used in the game.
@@ -62,8 +65,14 @@ public class KeyboardMouseController implements InputController {
 
     @Override
     public void update() {
+        int mouseX = input.getX();
+        int mouseY = input.getY();
+        active = started && (mouseX != lastMouseX || mouseY != lastMouseY);
+        lastMouseX = mouseX;
+        lastMouseY = mouseY;
         for (GameAction action : GameAction.values()) {
             boolean pressed = readAction(action);
+            active |= pressed;
             previous.put(action, started ? current.get(action) : pressed);
             current.put(action, pressed);
         }
@@ -115,5 +124,10 @@ public class KeyboardMouseController implements InputController {
 
     private boolean isKeyDown(int keyCode) {
         return keyCode != Input.Keys.UNKNOWN && input.isKeyPressed(keyCode);
+    }
+
+    /** @return true if a key or a mouse button was held, or the mouse moved, during the last update */
+    public boolean hasActivity() {
+        return active;
     }
 }

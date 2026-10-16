@@ -21,7 +21,7 @@ import com.hallowedblades.entities.player.PlayerClass;
 import com.hallowedblades.entities.player.PlayerFactory;
 import com.hallowedblades.entities.projectiles.GhostBolt;
 import com.hallowedblades.events.EventBus;
-import com.hallowedblades.input.KeyboardMouseController;
+import com.hallowedblades.input.AutoInputController;
 import com.hallowedblades.settings.Settings;
 import com.hallowedblades.world.CameraController;
 import com.hallowedblades.world.GameStage;
@@ -63,7 +63,7 @@ public class GameScreen extends ScreenAdapter {
     private FitViewport viewport;
     private OrthogonalTiledMapRenderer mapRenderer;
     private ShapeRenderer shapes;
-    private KeyboardMouseController input;
+    private AutoInputController input;
     private Player player;
     private SpriteBatch batch;
     private BitmapFont font;
@@ -108,7 +108,7 @@ public class GameScreen extends ScreenAdapter {
         shapes = new ShapeRenderer();
 
         settings = new Settings();
-        input = new KeyboardMouseController(settings, viewport);
+        input = AutoInputController.create(settings, viewport);
         Vector2 spawn = stage.getSpawnPoint();
         player = PlayerFactory.create(run.getPlayerClass(), spawn.x, spawn.y);
         player.setInput(input);

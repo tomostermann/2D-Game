@@ -14,7 +14,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hallowedblades.HallowedBlades;
 import com.hallowedblades.engine.GameStateManager;
 import com.hallowedblades.engine.ScreenType;
-import com.hallowedblades.input.KeyboardMouseController;
+import com.hallowedblades.input.AutoInputController;
 import com.hallowedblades.ui.Menu;
 import com.hallowedblades.ui.MenuRenderer;
 
@@ -39,7 +39,7 @@ public class MainMenuScreen extends ScreenAdapter {
     private ShapeRenderer shapes;
     private BitmapFont font;
     private BitmapFont titleFont;
-    private KeyboardMouseController input;
+    private AutoInputController input;
     private boolean disposed;
 
     /**
@@ -72,7 +72,7 @@ public class MainMenuScreen extends ScreenAdapter {
         font.getData().setScale(1.4f);
         titleFont = new BitmapFont();
         titleFont.getData().setScale(3.5f);
-        input = new KeyboardMouseController(game.getSettings(), viewport);
+        input = AutoInputController.create(game.getSettings(), viewport);
     }
 
     @Override

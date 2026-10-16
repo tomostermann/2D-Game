@@ -17,7 +17,7 @@ import com.hallowedblades.HallowedBlades;
 import com.hallowedblades.engine.GameStateManager;
 import com.hallowedblades.engine.ScreenType;
 import com.hallowedblades.entities.player.PlayerClass;
-import com.hallowedblades.input.KeyboardMouseController;
+import com.hallowedblades.input.AutoInputController;
 import com.hallowedblades.ui.ClassDescription;
 import com.hallowedblades.ui.Menu;
 
@@ -48,7 +48,7 @@ public class ClassSelectScreen extends ScreenAdapter {
     private ShapeRenderer shapes;
     private BitmapFont font;
     private BitmapFont titleFont;
-    private KeyboardMouseController input;
+    private AutoInputController input;
     private boolean disposed;
 
     /**
@@ -88,7 +88,7 @@ public class ClassSelectScreen extends ScreenAdapter {
         font.getData().setScale(1.3f);
         titleFont = new BitmapFont();
         titleFont.getData().setScale(2.5f);
-        input = new KeyboardMouseController(game.getSettings(), viewport);
+        input = AutoInputController.create(game.getSettings(), viewport);
     }
 
     @Override

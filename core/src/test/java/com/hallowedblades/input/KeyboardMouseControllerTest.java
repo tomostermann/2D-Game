@@ -91,6 +91,24 @@ class KeyboardMouseControllerTest {
     }
 
     @Test
+    void activityMeansAKeyOrTheMouseWasUsed() {
+        controller.update();
+        assertFalse(controller.hasActivity());
+
+        fake.press(Input.Keys.W);
+        controller.update();
+        assertTrue(controller.hasActivity());
+
+        fake.release(Input.Keys.W);
+        controller.update();
+        assertFalse(controller.hasActivity());
+
+        fake.moveMouse(10, 20);
+        controller.update();
+        assertTrue(controller.hasActivity());
+    }
+
+    @Test
     void leftClickAttacks() {
         controller.update();
         fake.pressButton(Input.Buttons.LEFT);
