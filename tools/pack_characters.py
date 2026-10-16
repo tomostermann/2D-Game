@@ -1,4 +1,4 @@
-"""Packs the character sprites of the Ninja Adventure pack into one LibGDX atlas.
+"""Packs the character and effect sprites of the Ninja Adventure pack into one LibGDX atlas.
 
 Usage (from the project root, Pillow required: pip install pillow):
     python3 tools/pack_characters.py "<path to the unzipped Ninja Adventure - Asset Pack>"
@@ -19,20 +19,48 @@ FRAME = 16
 PADDING = 2
 DIRECTIONS = ["down", "up", "left", "right"]
 
-# name in the game -> (folder in the pack, kind)
+# name in the game -> (folder in the pack, kind[, sheet file])
 # "character": Actor/Character/<folder>/SeparateAnim/{Idle,Walk,Attack,Dead}.png
 # "monster":   Actor/Monster/<folder>/SpriteSheet.png (4 directions x 4 walk frames)
+# "boss":      Actor/Boss/<folder>/Idle.png (one row of square frames, no direction)
 CHARACTERS = {
     "warrior": ("Knight", "character"),
     "assassin": ("NinjaDark", "character"),
     "skeleton": ("Skeleton", "character"),
     "ghost": ("Spirit", "monster"),
+    "wolf": ("Beast2", "monster", "Beast2.png"),
+    "pumpkin": ("Flam", "monster"),
+    "giantspider": ("SpiderRed", "monster"),
+    "smallspider": ("SpiderYellow", "monster"),
+    "pumpkinboss": ("GiantFlam", "boss"),
+}
+
+# region name -> (sheet in the pack's FX folder, frame width). Frames are on one row.
+EFFECTS = {
+    "shuriken-fly": ("Projectile/Shuriken.png", 16),
+    "circleshuriken-fly": ("Projectile/ShurikenMagic.png", 16),
+    "ghostbolt-fly": ("Projectile/EnergyBall.png", 16),
+    "whirlwind-spin": ("Slash/SpriteSheetCircular.png", 54),
+    "charge-aura": ("Magic/Aura/SpriteSheet.png", 25),
 }
 
 
-def frames_of(pack, folder, kind):
+def effect_frames(pack, path, frame_width):
+    """Returns the frames of an effect, from left to right."""
+    sheet = Image.open(os.path.join(pack, "FX", path)).convert("RGBA")
+    count = sheet.width // frame_width
+    return [sheet.crop((i * frame_width, 0, (i + 1) * frame_width, sheet.height)) for i in range(count)]
+
+
+def frames_of(pack, folder, kind, sheet_name="SpriteSheet.png"):
     """Returns a list of (animation, direction or None, index, image)."""
     result = []
+    if kind == "boss":
+        sheet = Image.open(os.path.join(pack, "Actor", "Boss", folder, "Idle.png")).convert("RGBA")
+        size = sheet.height
+        for index in range(sheet.width // size):
+            result.append(("idle", None, index, sheet.crop((index * size, 0, (index + 1) * size, size))))
+        return result
     if kind == "character":
         base = os.path.join(pack, "Actor", "Character", folder, "SeparateAnim")
         walk = Image.open(os.path.join(base, "Walk.png")).convert("RGBA")
@@ -46,7 +74,7 @@ def frames_of(pack, folder, kind):
         dead = Image.open(os.path.join(base, "Dead.png")).convert("RGBA")
         result.append(("dead", None, 0, crop(dead, 0, 0)))
     else:
-        sheet = Image.open(os.path.join(pack, "Actor", "Monster", folder, "SpriteSheet.png")).convert("RGBA")
+        sheet = Image.open(os.path.join(pack, "Actor", "Monster", folder, sheet_name)).convert("RGBA")
         for col, direction in enumerate(DIRECTIONS):
             for row in range(sheet.height // FRAME):
                 result.append(("walk", direction, row, crop(sheet, col, row)))
@@ -65,24 +93,32 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
 
     regions = []
-    for name, (folder, kind) in CHARACTERS.items():
-        for anim, direction, index, image in frames_of(pack, folder, kind):
+    for name, entry in CHARACTERS.items():
+        for anim, direction, index, image in frames_of(pack, *entry):
             region = f"{name}-{anim}" + (f"-{direction}" if direction else "")
             regions.append((region, index, image))
+    for region, (path, frame_width) in EFFECTS.items():
+        for index, image in enumerate(effect_frames(pack, path, frame_width)):
+            regions.append((region, index, image))
 
-    cell = FRAME + PADDING
-    columns = 16
-    rows = (len(regions) + columns - 1) // columns
-    width = next_power_of_two(columns * cell)
-    height = next_power_of_two(rows * cell)
+    # Shelf packing: frames are placed left to right, a new row starts when the line is full.
+    width = 512
+    placed = []
+    x, y, row_height = 0, 0, 0
+    for region, index, image in regions:
+        w, h = image.width + PADDING, image.height + PADDING
+        if x + w > width:
+            x, y, row_height = 0, y + row_height, 0
+        placed.append((region, index, image, x + PADDING // 2, y + PADDING // 2))
+        x += w
+        row_height = max(row_height, h)
+    height = next_power_of_two(y + row_height)
     page = Image.new("RGBA", (width, height), (0, 0, 0, 0))
 
     lines = ["", "characters.png", f"size:{width},{height}", "filter:Nearest,Nearest", "repeat:none"]
-    for i, (region, index, image) in enumerate(regions):
-        x = (i % columns) * cell + PADDING // 2
-        y = (i // columns) * cell + PADDING // 2
-        page.paste(image, (x, y))
-        lines += [region, f"bounds:{x},{y},{FRAME},{FRAME}", f"index:{index}"]
+    for region, index, image, px, py in placed:
+        page.paste(image, (px, py))
+        lines += [region, f"bounds:{px},{py},{image.width},{image.height}", f"index:{index}"]
 
     page.save(os.path.join(out_dir, "characters.png"))
     with open(os.path.join(out_dir, "characters.atlas"), "w", encoding="utf-8") as atlas:
