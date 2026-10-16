@@ -5,13 +5,24 @@ import com.hallowedblades.entities.Stats;
 import com.hallowedblades.entities.player.Player;
 import com.hallowedblades.entities.projectiles.GhostBolt;
 
+/**
+ * Boss of stage 1. It alternates a charge (a short warning, then a fast run) and a rain of seeds,
+ * with twice as many seeds in phase 2.
+ */
 public class PumpkinBoss extends Boss {
+    /** Base stats of the Pumpkin boss. */
     public static final Stats BASE_STATS = new BaseStats(400f, 12f, 5f, 40f, 0.5f, 1f);
+    /** Seeds thrown in phase 1. */
     public static final int SEED_COUNT = 8;
+    /** Seeds thrown in phase 2. */
     public static final int SEED_COUNT_PHASE_TWO = 16;
+    /** Speed of the seeds. */
     public static final float SEED_SPEED = 80f;
+    /** Warning time before the charge, in seconds. */
     public static final float WIND_UP_TIME = 0.8f;
+    /** Duration of the charge, in seconds. */
     public static final float CHARGE_TIME = 0.7f;
+    /** Speed during the charge. */
     public static final float CHARGE_SPEED = 140f;
 
     private int attackCount = 0;
@@ -20,10 +31,23 @@ public class PumpkinBoss extends Boss {
     private float chargeTimer = 0f;
     private boolean hasHit = false;
 
+    /**
+     * Creates the Pumpkin boss of stage 1.
+     *
+     * @param x center x
+     * @param y center y
+     */
     public PumpkinBoss(float x, float y) {
         this(x, y, 1);
     }
 
+    /**
+     * Creates the Pumpkin boss.
+     *
+     * @param x           center x
+     * @param y           center y
+     * @param stageNumber stage of the boss
+     */
     public PumpkinBoss(float x, float y, int stageNumber) {
         super(x, y, 28f, 28f, BASE_STATS, stageNumber);
     }
@@ -90,10 +114,20 @@ public class PumpkinBoss extends Boss {
         return super.getEffectiveMoveSpeed();
     }
 
+    /**
+     * Tells if the boss is about to charge.
+     *
+     * @return true during the warning
+     */
     public boolean isPreparingCharge() {
         return windUpTimer > 0;
     }
 
+    /**
+     * Tells if the boss is charging.
+     *
+     * @return true during the charge
+     */
     public boolean isCharging() {
         return chargeTimer > 0;
     }

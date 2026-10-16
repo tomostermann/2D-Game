@@ -23,6 +23,8 @@ public class PauseRenderer {
     private final MenuRenderer menuRenderer = new MenuRenderer();
 
     /**
+     * Creates the Pause renderer.
+     *
      * @param pause pause menu to draw
      */
     public PauseRenderer(PauseOverlay pause) {
@@ -30,6 +32,8 @@ public class PauseRenderer {
     }
 
     /**
+     * Updates the camera to the new window size.
+     *
      * @param width  window width in pixels
      * @param height window height in pixels
      */
@@ -38,6 +42,8 @@ public class PauseRenderer {
     }
 
     /**
+     * Converts a mouse position into overlay coordinates.
+     *
      * @param screenX mouse x in screen pixels
      * @param screenY mouse y in screen pixels
      * @return the point in overlay coordinates (origin bottom left)

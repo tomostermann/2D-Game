@@ -7,7 +7,8 @@ import java.util.Map;
 
 /**
  * Gamepad controls (Strategy pattern, like {@link KeyboardMouseController}):
- * left stick or d-pad to move, right stick to aim (or the walking direction when it is released), RT (R2) or X (Square) to attack, LB / RB (L1 /
+ * left stick or d-pad to move, right stick to aim (or the walking direction when it is released),
+ * RT (R2) or X (Square) to attack, LB / RB (L1 /
  * R1) for the skills, Start to pause, A (Cross) to confirm and B (Circle) to go back.
  *
  * <p>The gamepad is read once per frame and compared with the previous frame, which gives
@@ -30,6 +31,8 @@ public class GamepadController implements InputController {
     private boolean active;
 
     /**
+     * Creates the Gamepad controller.
+     *
      * @param gamepad gamepad to read
      */
     public GamepadController(Gamepad gamepad) {
@@ -135,12 +138,20 @@ public class GamepadController implements InputController {
         return current.get(action) && !previous.get(action);
     }
 
-    /** @return true if a stick or a button was used during the last update */
+    /**
+     * Returns true if a stick or a button was used during the last update.
+     *
+     * @return true if a stick or a button was used during the last update
+     */
     public boolean hasActivity() {
         return active;
     }
 
-    /** @return true if the right stick is pushed during the last update */
+    /**
+     * Returns true if the right stick is pushed during the last update.
+     *
+     * @return true if the right stick is pushed during the last update
+     */
     public boolean isAiming() {
         return !aim.isZero();
     }

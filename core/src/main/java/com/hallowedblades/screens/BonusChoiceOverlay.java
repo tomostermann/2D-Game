@@ -21,16 +21,20 @@ import java.util.List;
  *
  * <p>It is an overlay and not a screen: changing screen would destroy the game. While it is
  * open, the game screen stops updating the world (the game is paused). It opens by itself when
- * a {@link CampClearedEvent} is published (Observer pattern) and draws its 3 bonuses from the
+ * a {@link CampClearedEvent} is published and draws its 3 bonuses from the
  * {@link BonusFactory}. Navigation: left / right actions (keyboard or gamepad) and confirm, or
  * the mouse (hover then click). This class holds the logic and is tested without a window; the
  * drawing is in {@link BonusChoiceRenderer}.</p>
  */
 public class BonusChoiceOverlay {
 
+    /** Number of bonuses proposed. */
     public static final int CHOICE_COUNT = 3;
+    /** Width of a bonus card. */
     public static final float CARD_WIDTH = 210f;
+    /** Height of a bonus card. */
     public static final float CARD_HEIGHT = 150f;
+    /** Space between two cards. */
     public static final float CARD_GAP = 24f;
 
     private final BonusFactory factory;
@@ -69,17 +73,29 @@ public class BonusChoiceOverlay {
         open = !choices.isEmpty();
     }
 
-    /** @return true while the player must choose (the game is paused) */
+    /**
+     * Returns true while the player must choose (the game is paused).
+     *
+     * @return true while the player must choose (the game is paused)
+     */
     public boolean isOpen() {
         return open;
     }
 
-    /** @return the bonuses proposed */
+    /**
+     * Returns the bonuses proposed.
+     *
+     * @return the bonuses proposed
+     */
     public List<Bonus> getChoices() {
         return choices;
     }
 
-    /** @return index of the highlighted card */
+    /**
+     * Returns the index of the highlighted card.
+     *
+     * @return index of the highlighted card
+     */
     public int getSelectedIndex() {
         return selected;
     }
@@ -185,6 +201,8 @@ public class BonusChoiceOverlay {
     }
 
     /**
+     * Gives where a bonus card is drawn.
+     *
      * @param index index of the card
      * @return position and size of the card
      */
@@ -217,17 +235,29 @@ public class BonusChoiceOverlay {
         }
     }
 
-    /** @return width of the area used by the overlay */
+    /**
+     * Returns the width of the area used by the overlay.
+     *
+     * @return width of the area used by the overlay
+     */
     public float getWidth() {
         return width;
     }
 
-    /** @return height of the area used by the overlay */
+    /**
+     * Returns the height of the area used by the overlay.
+     *
+     * @return height of the area used by the overlay
+     */
     public float getHeight() {
         return height;
     }
 
-    /** @return text listing the bonuses already taken during the run */
+    /**
+     * Returns the text listing the bonuses already taken during the run.
+     *
+     * @return text listing the bonuses already taken during the run
+     */
     public String getTakenText() {
         List<Bonus> taken = run.getActiveBonuses();
         if (taken.isEmpty()) {

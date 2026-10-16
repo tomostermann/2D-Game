@@ -10,6 +10,10 @@ import com.hallowedblades.engine.ScreenType;
 import com.hallowedblades.input.AutoInputController;
 import com.hallowedblades.ui.OptionsMenu;
 
+/**
+ * Options screen opened from the main menu. It shows an {@link OptionsMenu} and goes back to the
+ * menu when it is closed.
+ */
 public class OptionsScreen extends ScreenAdapter {
 
     private HallowedBlades game;
@@ -20,6 +24,11 @@ public class OptionsScreen extends ScreenAdapter {
     private BitmapFont font;
     private boolean leaving = false;
 
+    /**
+     * Creates the options screen.
+     *
+     * @param game the game, which gives the settings and the screen manager
+     */
     public OptionsScreen(HallowedBlades game) {
         this.game = game;
     }

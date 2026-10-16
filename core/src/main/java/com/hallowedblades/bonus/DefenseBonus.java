@@ -6,6 +6,10 @@ import com.hallowedblades.entities.StatsDecorator;
 /** Stat bonus: +15 % defense. */
 public class DefenseBonus extends StatBonus {
 
+    /** Creates the defense bonus. */
+    public DefenseBonus() {
+    }
+
     @Override
     public String getName() {
         return "Armure";

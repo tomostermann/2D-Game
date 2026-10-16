@@ -32,8 +32,11 @@ import java.util.function.Consumer;
  */
 public class ClassSelectScreen extends ScreenAdapter {
 
+    /** Width of a class card. */
     public static final float CARD_WIDTH = 240f;
+    /** Height of a class card. */
     public static final float CARD_HEIGHT = 260f;
+    /** Space between the two cards. */
     public static final float CARD_GAP = 40f;
 
     private static final Color CARD = new Color(0.16f, 0.12f, 0.22f, 1f);
@@ -52,6 +55,8 @@ public class ClassSelectScreen extends ScreenAdapter {
     private boolean disposed;
 
     /**
+     * Creates the Class select screen.
+     *
      * @param game the game, which keeps the chosen class and the screen manager
      */
     public ClassSelectScreen(HallowedBlades game) {

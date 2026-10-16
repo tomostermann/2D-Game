@@ -6,6 +6,10 @@ import com.hallowedblades.entities.StatsDecorator;
 /** Stat bonus: +15 % damage. */
 public class DamageBonus extends StatBonus {
 
+    /** Creates the damage bonus. */
+    public DamageBonus() {
+    }
+
     @Override
     public String getName() {
         return "Force";

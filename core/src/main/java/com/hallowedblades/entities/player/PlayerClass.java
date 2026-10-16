@@ -15,7 +15,11 @@ public enum PlayerClass {
         this.displayName = displayName;
     }
 
-    /** @return name shown to the player */
+    /**
+     * Returns the name shown to the player.
+     *
+     * @return name shown to the player
+     */
     public String getDisplayName() {
         return displayName;
     }

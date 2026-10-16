@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * Switches between the screens of the game (State pattern: each screen is a state).
+ * Switches between the screens of the game.
  *
  * <p>Each screen is registered once with a constructor, then any code changes screen with
  * {@code goTo(ScreenType.X)} without knowing the screen classes.</p>
@@ -58,6 +58,8 @@ public class GameStateManager {
     }
 
     /**
+     * Tells if a screen can be shown.
+     *
      * @param type screen to check
      * @return true if a screen was registered for this type (used to grey out a menu button)
      */
@@ -65,7 +67,11 @@ public class GameStateManager {
         return factories.containsKey(type);
     }
 
-    /** @return the screen currently shown, or null before the first {@link #goTo(ScreenType)} */
+    /**
+     * Returns the screen currently shown, or null before the first {@link #goTo(ScreenType)}.
+     *
+     * @return the screen currently shown, or null before the first {@link #goTo(ScreenType)}
+     */
     public ScreenType getCurrent() {
         return current;
     }

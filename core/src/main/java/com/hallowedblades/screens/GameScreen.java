@@ -44,7 +44,12 @@ import java.util.Random;
 import com.hallowedblades.entities.boss.Boss;
 import com.hallowedblades.ui.OptionsMenu;
 
+/**
+ * Screen of a run: the stage, the player, the HUD, and the pause, bonus and options overlays. The
+ * run goes from stage to stage until the last boss dies or the player dies.
+ */
 public class GameScreen extends ScreenAdapter {
+    /** Enables the debug keys (kill the boss, die, skip a stage). */
     public static final boolean DEBUG = true;
 
     private PauseOverlay pauseMenu;
@@ -79,10 +84,16 @@ public class GameScreen extends ScreenAdapter {
 
     private final PlayerClass playerClass;
 
+    /** Creates a run with the warrior. */
     public GameScreen() {
         this(PlayerClass.WARRIOR);
     }
 
+    /**
+     * Creates a run.
+     *
+     * @param playerClass class chosen by the player
+     */
     public GameScreen(PlayerClass playerClass) {
         this.playerClass = playerClass;
     }

@@ -22,6 +22,10 @@ public final class MenuRenderer {
 
     private final GlyphLayout layout = new GlyphLayout();
 
+    /** Creates the menu renderer. */
+    public MenuRenderer() {
+    }
+
     /**
      * Draws the buttons of the menu.
      *

@@ -8,7 +8,12 @@ import com.hallowedblades.entities.player.Player;
  */
 public class HealBonus implements Bonus {
 
+    /** Part of the maximum health healed. */
     public static final float PERCENT = 0.25f;
+
+    /** Creates the heal bonus. */
+    public HealBonus() {
+    }
 
     @Override
     public String getName() {

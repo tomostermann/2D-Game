@@ -72,12 +72,20 @@ public class GameAssets implements Disposable {
         manager.finishLoading();
     }
 
-    /** @return the loading progress, between 0 and 1 */
+    /**
+     * Returns the loading progress, between 0 and 1.
+     *
+     * @return the loading progress, between 0 and 1
+     */
     public float getProgress() {
         return manager.getProgress();
     }
 
-    /** @return the characters atlas, once loaded */
+    /**
+     * Returns the characters atlas, once loaded.
+     *
+     * @return the characters atlas, once loaded
+     */
     public TextureAtlas getCharacters() {
         return manager.get(CHARACTERS_ATLAS, TextureAtlas.class);
     }

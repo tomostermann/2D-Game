@@ -22,15 +22,20 @@ import java.util.Set;
  * the shurikens fly back to him and hurt and slow again. The circle also closes on its own after
  * {@link #MAX_DURATION}.
  *
- * <p>The basic attack is detected by listening to {@link PlayerAttackedEvent} on the event bus
- * (Observer pattern).</p>
+ * <p>The basic attack is detected by listening to {@link PlayerAttackedEvent} on the event
+ * bus.</p>
  */
 public class ShurikenCircleSkill implements Skill {
 
+    /** Cooldown, in seconds, before the cooldown bonuses. */
     public static final float COOLDOWN = 7f;
+    /** Time before the circle closes by itself, in seconds. */
     public static final float MAX_DURATION = 2.5f;
+    /** Number of shurikens in the circle. */
     public static final int COUNT = 8;
+    /** Radius of the circle. */
     public static final float RADIUS = 48f;
+    /** Damage of a shuriken, as a part of the assassin damage. */
     public static final float DAMAGE_RATIO = 0.5f;
 
     private final List<CircleShuriken> shurikens = new ArrayList<>();
@@ -42,6 +47,10 @@ public class ShurikenCircleSkill implements Skill {
     private float remainingDuration;
     private boolean open;
     private boolean attacked;
+
+    /** Creates the Shuriken circle skill, ready to use. */
+    public ShurikenCircleSkill() {
+    }
 
     @Override
     public String getName() {
@@ -124,6 +133,8 @@ public class ShurikenCircleSkill implements Skill {
     }
 
     /**
+     * Tells if a point is inside the circle.
+     *
      * @param point point to test
      * @return true if the point is inside the open circle
      */
@@ -131,12 +142,20 @@ public class ShurikenCircleSkill implements Skill {
         return open && point.dst(center) <= RADIUS;
     }
 
-    /** @return true while the circle is open */
+    /**
+     * Returns true while the circle is open.
+     *
+     * @return true while the circle is open
+     */
     public boolean isOpen() {
         return open;
     }
 
-    /** @return center of the circle, where the skill was used */
+    /**
+     * Returns the center of the circle, where the skill was used.
+     *
+     * @return center of the circle, where the skill was used
+     */
     public Vector2 getCenter() {
         return center;
     }

@@ -6,11 +6,20 @@ import com.hallowedblades.entities.Stats;
 import com.hallowedblades.entities.player.Player;
 import com.hallowedblades.entities.projectiles.GhostBolt;
 
+/** Enemy that keeps its distance and shoots {@link GhostBolt}s at the player. */
 public class Ghost extends Enemy {
 
+    /** Base stats of the ghost. */
     public static final Stats BASE_STATS = new BaseStats(30f, 5f, 0f, 35f, 0.6f, 1f);
+    /** Speed of its projectiles. */
     public static final float BOLT_SPEED = 90f;
 
+    /**
+     * Creates a ghost.
+     *
+     * @param x center x
+     * @param y center y
+     */
     public Ghost(float x, float y) {
         super(x, y, 14f, 14f, BASE_STATS);
     }

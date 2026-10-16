@@ -7,6 +7,10 @@ import com.hallowedblades.entities.player.Player;
 /** Stat bonus: +15 % maximum health. The added health is also given to the player. */
 public class HealthBonus extends StatBonus {
 
+    /** Creates the health bonus. */
+    public HealthBonus() {
+    }
+
     @Override
     public String getName() {
         return "Vitalite";

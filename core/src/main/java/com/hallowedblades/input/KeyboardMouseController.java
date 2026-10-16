@@ -126,7 +126,11 @@ public class KeyboardMouseController implements InputController {
         return keyCode != Input.Keys.UNKNOWN && input.isKeyPressed(keyCode);
     }
 
-    /** @return true if a key or a mouse button was held, or the mouse moved, during the last update */
+    /**
+     * Returns true if a key or a mouse button was held, or the mouse moved, during the last update.
+     *
+     * @return true if a key or a mouse button was held, or the mouse moved, during the last update
+     */
     public boolean hasActivity() {
         return active;
     }

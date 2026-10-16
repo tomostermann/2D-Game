@@ -69,6 +69,10 @@ public class SandboxScreen extends ScreenAdapter {
     private float time;
     private String lastEvent = "-";
 
+    /** Creates the sandbox screen. */
+    public SandboxScreen() {
+    }
+
     @Override
     public void show() {
         batch = new SpriteBatch();

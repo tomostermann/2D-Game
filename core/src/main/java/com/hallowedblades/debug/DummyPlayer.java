@@ -42,6 +42,5 @@ public class DummyPlayer extends Player {
      */
     @Override
     protected void updateBehavior(float delta) {
-        // Dummy.
     }
 }

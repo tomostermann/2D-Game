@@ -17,6 +17,10 @@ import com.hallowedblades.events.EventBus;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stage of a run: the Tiled map, its obstacles, the camps, the boss gate and every entity. It is
+ * the {@link GameWorld} of the entities and publishes {@link CampClearedEvent}.
+ */
 public class GameStage implements GameWorld {
 
     private TiledMap map;
@@ -32,6 +36,12 @@ public class GameStage implements GameWorld {
     private int campsCleared = 0;
     private BossGate bossGate;
 
+    /**
+     * Loads a stage from a Tiled map.
+     *
+     * @param mapPath  path of the map in the assets
+     * @param eventBus bus of the game events
+     */
     public GameStage(String mapPath, EventBus eventBus) {
         this.eventBus = eventBus;
         map = new TmxMapLoader().load(mapPath);
@@ -70,11 +80,21 @@ public class GameStage implements GameWorld {
         bossGate = new BossGate(rect, eventBus);
     }
 
+    /**
+     * Adds the player to the stage.
+     *
+     * @param player the player
+     */
     public void setPlayer(Player player) {
         this.player = player;
         addEntity(player);
     }
 
+    /**
+     * Updates every entity, removes the dead ones and checks the camps.
+     *
+     * @param delta time since the last frame, in seconds
+     */
     public void update(float delta) {
         for (Entity entity : new ArrayList<>(entities)) {
             entity.update(delta);
@@ -85,6 +105,11 @@ public class GameStage implements GameWorld {
         checkCamps();
     }
 
+    /**
+     * Adds a camp and its enemies to the stage.
+     *
+     * @param camp camp to add
+     */
     public void addCamp(Camp camp) {
         camps.add(camp);
         for (Enemy enemy : camp.getEnemies()) {
@@ -163,40 +188,86 @@ public class GameStage implements GameWorld {
         return eventBus;
     }
 
+    /**
+     * Returns the Tiled map.
+     *
+     * @return the map
+     */
     public TiledMap getMap() {
         return map;
     }
 
+    /**
+     * Returns the width of the map.
+     *
+     * @return the width, in world units
+     */
     public float getWidth() {
         return mapBounds.width;
     }
 
+    /**
+     * Returns the height of the map.
+     *
+     * @return the height, in world units
+     */
     public float getHeight() {
         return mapBounds.height;
     }
 
+    /**
+     * Returns the obstacles of the map.
+     *
+     * @return the obstacles
+     */
     public List<Rectangle> getObstacles() {
         return obstacles;
     }
 
+    /**
+     * Returns where the player starts.
+     *
+     * @return the spawn point
+     */
     public Vector2 getSpawnPoint() {
         return spawnPoint;
     }
 
+    /**
+     * Returns the center of a zone of the map.
+     *
+     * @param name name of the zone in the Tiled map
+     * @return the center of the zone
+     */
     public Vector2 getZoneCenter(String name) {
         MapObject zone = map.getLayers().get("objets").getObjects().get(name);
         Rectangle rectangle = ((RectangleMapObject) zone).getRectangle();
         return new Vector2(rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2);
     }
 
+    /**
+     * Returns every entity of the stage.
+     *
+     * @return the entities
+     */
     public List<Entity> getEntities() {
         return entities;
     }
 
+    /**
+     * Returns the camps of the stage.
+     *
+     * @return the camps
+     */
     public List<Camp> getCamps() {
         return camps;
     }
 
+    /**
+     * Returns the gate of the boss arena.
+     *
+     * @return the gate
+     */
     public BossGate getBossGate() {
         return bossGate;
     }

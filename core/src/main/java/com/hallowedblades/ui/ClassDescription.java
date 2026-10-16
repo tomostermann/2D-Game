@@ -21,6 +21,8 @@ public final class ClassDescription {
     }
 
     /**
+     * Gives the lines shown on the card of a class.
+     *
      * @param playerClass class to describe
      * @return one line per stat, then one line per skill
      */

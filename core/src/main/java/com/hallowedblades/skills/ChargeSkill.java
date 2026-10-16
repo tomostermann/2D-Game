@@ -12,14 +12,22 @@ import com.hallowedblades.entities.player.Player;
  */
 public class ChargeSkill implements Skill {
 
+    /** Cooldown, in seconds, before the cooldown bonuses. */
     public static final float COOLDOWN = 3f;
+    /** Duration of the speed boost, in seconds. */
     public static final float DURATION = 2f;
+    /** Speed boost: +50 %. */
     public static final float SPEED_BONUS = 0.5f;
+    /** Damage multiplier of the next basic attack. */
     public static final float DAMAGE_MULTIPLIER = 1.5f;
 
     private Player user;
     private float remainingCooldown;
     private float remainingCharge;
+
+    /** Creates the Charge skill, ready to use. */
+    public ChargeSkill() {
+    }
 
     @Override
     public String getName() {
@@ -57,7 +65,11 @@ public class ChargeSkill implements Skill {
         user.clearEmpoweredAttack();
     }
 
-    /** @return true while the charge is running */
+    /**
+     * Returns true while the charge is running.
+     *
+     * @return true while the charge is running
+     */
     public boolean isCharging() {
         return remainingCharge > 0f;
     }

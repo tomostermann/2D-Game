@@ -8,7 +8,7 @@ import com.hallowedblades.settings.Settings;
 /**
  * Keyboard / mouse and gamepad at the same time, switching to the last one used.
  *
- * <p>It is itself an {@link InputController} that wraps the two others (Composite pattern): the
+ * <p>It is itself an {@link InputController} that wraps the two others: the
  * game and the menus do not know which device is used. Buttons work from both devices at any
  * time; movement and aim come from the device used last, and {@link Settings#getControlMode()}
  * is updated so the rest of the game can show the right hints.</p>
@@ -21,6 +21,8 @@ public class AutoInputController implements InputController {
     private boolean usingGamepad;
 
     /**
+     * Creates the Auto input controller.
+     *
      * @param keyboard keyboard and mouse controls
      * @param gamepad  gamepad controls
      * @param settings settings, whose control mode follows the device used
@@ -76,7 +78,11 @@ public class AutoInputController implements InputController {
         return keyboard.isJustPressed(action) || gamepad.isJustPressed(action);
     }
 
-    /** @return true if the gamepad was the last device used */
+    /**
+     * Returns true if the gamepad was the last device used.
+     *
+     * @return true if the gamepad was the last device used
+     */
     public boolean isUsingGamepad() {
         return usingGamepad;
     }

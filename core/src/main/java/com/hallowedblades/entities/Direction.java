@@ -33,7 +33,11 @@ public enum Direction {
         return vector.y > 0 ? UP : DOWN;
     }
 
-    /** @return the name used in the atlas regions: "down", "up", "left" or "right" */
+    /**
+     * Returns the name used in the atlas regions: "down", "up", "left" or "right".
+     *
+     * @return the name used in the atlas regions: "down", "up", "left" or "right"
+     */
     public String atlasName() {
         return name().toLowerCase();
     }

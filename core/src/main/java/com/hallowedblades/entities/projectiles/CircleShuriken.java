@@ -15,11 +15,17 @@ import java.util.Set;
  */
 public class CircleShuriken extends Projectile {
 
+    /** Size of the hitbox. */
     public static final float SIZE = 6f;
+    /** Speed, in world units per second. */
     public static final float SPEED = 160f;
+    /** Distance at which the assassin catches it back. */
     public static final float CATCH_DISTANCE = 6f;
+    /** Safety limit: the shuriken is removed after this time, in seconds. */
     public static final float MAX_LIFETIME = 6f;
+    /** Slow applied on hit. */
     public static final float SLOW = 0.5f;
+    /** Duration of the slow, in seconds. */
     public static final float SLOW_DURATION = 1f;
 
     private enum Phase { OUT, HOLD, BACK }
@@ -31,6 +37,19 @@ public class CircleShuriken extends Projectile {
     private Phase phase = Phase.OUT;
     private float lifetime;
 
+    /**
+     * Creates a shuriken of the circle. It flies to the circle, waits, then comes back to the
+     * assassin.
+     *
+     * @param x               center of the circle, x
+     * @param y               center of the circle, y
+     * @param owner           assassin that uses the skill
+     * @param direction       direction of this shuriken from the center
+     * @param radius          radius of the circle
+     * @param damage          damage on hit
+     * @param hitOnTheWayOut  targets already hit on the way out
+     * @param hitOnTheWayBack targets already hit on the way back
+     */
     public CircleShuriken(float x, float y, GameCharacter owner, Vector2 direction, float radius, float damage,
                           Set<GameCharacter> hitOnTheWayOut, Set<GameCharacter> hitOnTheWayBack) {
         super(x, y, SIZE, SIZE, owner, new Vector2(direction).nor().scl(SPEED), damage);
@@ -91,12 +110,20 @@ public class CircleShuriken extends Projectile {
         }
     }
 
-    /** @return true while the shuriken waits on the circle */
+    /**
+     * Returns true while the shuriken waits on the circle.
+     *
+     * @return true while the shuriken waits on the circle
+     */
     public boolean isHolding() {
         return phase == Phase.HOLD;
     }
 
-    /** @return true once the shuriken flies back to its owner */
+    /**
+     * Returns true once the shuriken flies back to its owner.
+     *
+     * @return true once the shuriken flies back to its owner
+     */
     public boolean isReturning() {
         return phase == Phase.BACK;
     }

@@ -9,7 +9,11 @@ public enum Team {
     /** Monsters and bosses. */
     ENEMY;
 
-    /** @return the team this one fights against */
+    /**
+     * Returns the team this one fights against.
+     *
+     * @return the team this one fights against
+     */
     public Team opposite() {
         return this == PLAYER ? ENEMY : PLAYER;
     }

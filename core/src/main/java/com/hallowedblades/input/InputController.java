@@ -30,12 +30,16 @@ public interface InputController {
     Vector2 getAimDirection(Vector2 playerPosition);
 
     /**
+     * Tells if a command is held down.
+     *
      * @param action command to test
      * @return true while the command is held
      */
     boolean isPressed(GameAction action);
 
     /**
+     * Tells if a command was pressed during this frame only.
+     *
      * @param action command to test
      * @return true only during the frame the command was pressed
      */

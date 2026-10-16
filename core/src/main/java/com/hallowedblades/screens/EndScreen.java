@@ -26,8 +26,11 @@ import com.hallowedblades.world.RunResult;
  */
 public class EndScreen extends ScreenAdapter {
 
+    /** Width of a button. */
     public static final float BUTTON_WIDTH = 260f;
+    /** Height of a button. */
     public static final float BUTTON_HEIGHT = 44f;
+    /** Space between two buttons. */
     public static final float BUTTON_GAP = 14f;
 
     private final HallowedBlades game;
@@ -43,6 +46,8 @@ public class EndScreen extends ScreenAdapter {
     private boolean disposed;
 
     /**
+     * Creates the End screen.
+     *
      * @param game the game, which gives the last result and the screen manager
      */
     public EndScreen(HallowedBlades game) {

@@ -12,12 +12,19 @@ import com.hallowedblades.entities.player.Player;
  */
 public class WhirlwindSkill implements Skill {
 
+    /** Cooldown, in seconds, before the cooldown bonuses. */
     public static final float COOLDOWN = 5f;
+    /** Duration of the spin, in seconds. */
     public static final float DURATION = 2f;
+    /** Defense bonus during the spin: +25 %. */
     public static final float SHIELD_BONUS = 0.25f;
+    /** Radius of the area hit. */
     public static final float RADIUS = 24f;
+    /** Time between two hits, in seconds. */
     public static final float TICK_INTERVAL = 0.5f;
+    /** Number of hits. */
     public static final int TICK_COUNT = 4;
+    /** Damage of a hit, as a part of the warrior damage. */
     public static final float TICK_DAMAGE_RATIO = 0.5f;
 
     private Player user;
@@ -25,6 +32,10 @@ public class WhirlwindSkill implements Skill {
     private float remainingSpin;
     private float nextTick;
     private int ticksDone;
+
+    /** Creates the Whirlwind skill, ready to use. */
+    public WhirlwindSkill() {
+    }
 
     @Override
     public String getName() {
@@ -75,7 +86,11 @@ public class WhirlwindSkill implements Skill {
         }
     }
 
-    /** @return true while the warrior is spinning */
+    /**
+     * Returns true while the warrior is spinning.
+     *
+     * @return true while the warrior is spinning
+     */
     public boolean isSpinning() {
         return remainingSpin > 0f;
     }
