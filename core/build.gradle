@@ -37,7 +37,8 @@ def coverageExclusions = [
   'com/hallowedblades/**/*Renderer*',
   'com/hallowedblades/engine/GameAssets*',
   'com/hallowedblades/world/GameStage*',
-  'com/hallowedblades/world/CameraController*'
+  'com/hallowedblades/world/CameraController*',
+  'com/hallowedblades/input/GdxGamepad*'
 ]
 
 def logicClasses = sourceSets.main.output.classesDirs.collect { dir ->

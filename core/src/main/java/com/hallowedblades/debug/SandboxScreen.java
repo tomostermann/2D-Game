@@ -28,7 +28,7 @@ import com.hallowedblades.entities.projectiles.Projectile;
 import com.hallowedblades.events.EventBus;
 import com.hallowedblades.events.PlayerAttackedEvent;
 import com.hallowedblades.input.GameAction;
-import com.hallowedblades.input.KeyboardMouseController;
+import com.hallowedblades.input.AutoInputController;
 import com.hallowedblades.settings.Settings;
 import com.hallowedblades.skills.ShurikenCircleSkill;
 import com.hallowedblades.skills.Skill;
@@ -61,7 +61,7 @@ public class SandboxScreen extends ScreenAdapter {
     private GameAssets assets;
     private Settings settings;
     private EventBus eventBus;
-    private KeyboardMouseController input;
+    private AutoInputController input;
     private DummyWorld world;
     private Player player;
     private PlayerClass playerClass = PlayerClass.WARRIOR;
@@ -81,7 +81,7 @@ public class SandboxScreen extends ScreenAdapter {
         eventBus = new EventBus();
         eventBus.subscribe(PlayerAttackedEvent.class, event -> lastEvent = String.format(
             "attaque en (%.0f, %.0f) a %.1f s", event.attackPosition().x, event.attackPosition().y, time));
-        input = new KeyboardMouseController(settings, viewport);
+        input = AutoInputController.create(settings, viewport);
         resetWorld();
     }
 
