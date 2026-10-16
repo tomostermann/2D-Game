@@ -1,4 +1,5 @@
 package com.hallowedblades.world;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.hallowedblades.bonus.RunState;
 import com.hallowedblades.entities.boss.Boss;
@@ -9,10 +10,13 @@ import com.hallowedblades.entities.enemies.EnemyFactory;
 import com.hallowedblades.entities.enemies.EnemyType;
 import com.hallowedblades.events.EventBus;
 import com.hallowedblades.settings.Settings;
+import java.util.function.Predicate;
 
 public class StageManager {
 
     public static final float DIFFICULTY_PER_STAGE = 0.5f;
+    /** Number of tries to move an enemy out of an obstacle, towards the center of its camp. */
+    public static final int SPAWN_STEPS = 10;
 
     private RunState run;
     private Boss boss;
@@ -62,11 +66,38 @@ public class StageManager {
         int count = types.length + getExtraEnemies();
         for (int i = 0; i < count; i++) {
             Vector2 offset = new Vector2(30, 0).rotateDeg(i * 360f / count);
-            Enemy enemy = EnemyFactory.create(types[i % types.length], center.x + offset.x, center.y + offset.y);
+            Vector2 wanted = new Vector2(center).add(offset);
+            EnemyType type = types[i % types.length];
+            Enemy enemy = EnemyFactory.create(type, wanted.x, wanted.y);
+            Vector2 spot = findFreeSpot(center, wanted, enemy.getWidth(), stage::collidesWithMap);
+            if (!spot.equals(wanted)) {
+                enemy = EnemyFactory.create(type, spot.x, spot.y);
+            }
             makeStronger(enemy);
             camp.addEnemy(enemy);
         }
         stage.addCamp(camp);
+    }
+
+    /**
+     * Finds where to put an enemy so that it does not start inside an obstacle (it could not move
+     * at all). Tries the wanted spot, then moves it step by step towards the center of the camp.
+     *
+     * @param center  center of the camp
+     * @param wanted  spot chosen for the enemy
+     * @param size    size of the enemy hitbox
+     * @param blocked tells if a hitbox touches an obstacle
+     * @return the first free spot, or the center of the camp if none is free
+     */
+    static Vector2 findFreeSpot(Vector2 center, Vector2 wanted, float size, Predicate<Rectangle> blocked) {
+        for (int step = 0; step < SPAWN_STEPS; step++) {
+            Vector2 spot = new Vector2(wanted).lerp(center, step / (float) SPAWN_STEPS);
+            Rectangle bounds = new Rectangle(spot.x - size / 2f, spot.y - size / 2f, size, size);
+            if (!blocked.test(bounds)) {
+                return spot;
+            }
+        }
+        return new Vector2(center);
     }
 
     private void makeStronger(Enemy enemy) {
