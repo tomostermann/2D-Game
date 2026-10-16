@@ -2,8 +2,10 @@ package com.hallowedblades;
 
 import com.badlogic.gdx.Game;
 import com.hallowedblades.engine.GameStateManager;
+import com.hallowedblades.engine.ScreenType;
 import com.hallowedblades.events.EventBus;
 import com.hallowedblades.screens.GameScreen;
+import com.hallowedblades.screens.MainMenuScreen;
 import com.hallowedblades.settings.Settings;
 
 /**
@@ -23,14 +25,12 @@ public class HallowedBlades extends Game {
         screens = new GameStateManager(this);
 
         // Uncomment your line when your screen exists (one line each = no merge conflict).
-        // screens.register(ScreenType.MAIN_MENU, () -> new MainMenuScreen(this));
+        screens.register(ScreenType.MAIN_MENU, () -> new MainMenuScreen(this));
         // screens.register(ScreenType.CLASS_SELECT, () -> new ClassSelectScreen(this));
         // screens.register(ScreenType.OPTIONS, () -> new OptionsScreen(this));
-        // screens.register(ScreenType.GAME, () -> new GameScreen(this));
+        screens.register(ScreenType.GAME, GameScreen::new);
         // screens.register(ScreenType.END, () -> new EndScreen(this));
-        // screens.goTo(ScreenType.MAIN_MENU);
-
-        setScreen(new GameScreen());
+        screens.goTo(ScreenType.MAIN_MENU);
     }
 
     /** @return the options of the game */

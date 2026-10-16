@@ -21,6 +21,9 @@ public final class Settings {
     private ControlMode controlMode = ControlMode.KEYBOARD_MOUSE;
     private Difficulty difficulty = Difficulty.NORMAL;
     private final Map<GameAction, Integer> keyBindings = new EnumMap<>(GameAction.class);
+    private float masterVolume = 1f;
+    private float musicVolume = 0.7f;
+    private float soundVolume = 0.8f;
 
     /** Creates the default settings. */
     public Settings() {
@@ -79,5 +82,55 @@ public final class Settings {
     /** @param difficulty the difficulty */
     public void setDifficulty(Difficulty difficulty) {
         this.difficulty = difficulty;
+    }
+
+    /** @return general volume, between 0 and 1 */
+    public float getMasterVolume() {
+        return masterVolume;
+    }
+
+    /**
+     * @param volume general volume, kept between 0 and 1
+     */
+    public void setMasterVolume(float volume) {
+        masterVolume = clampVolume(volume);
+    }
+
+    /** @return music volume, between 0 and 1 */
+    public float getMusicVolume() {
+        return musicVolume;
+    }
+
+    /**
+     * @param volume music volume, kept between 0 and 1
+     */
+    public void setMusicVolume(float volume) {
+        musicVolume = clampVolume(volume);
+    }
+
+    /** @return sound effects volume, between 0 and 1 */
+    public float getSoundVolume() {
+        return soundVolume;
+    }
+
+    /**
+     * @param volume sound effects volume, kept between 0 and 1
+     */
+    public void setSoundVolume(float volume) {
+        soundVolume = clampVolume(volume);
+    }
+
+    /** @return volume to give to the music: general volume times music volume */
+    public float getEffectiveMusicVolume() {
+        return masterVolume * musicVolume;
+    }
+
+    /** @return volume to give to the sound effects: general volume times sound volume */
+    public float getEffectiveSoundVolume() {
+        return masterVolume * soundVolume;
+    }
+
+    private static float clampVolume(float volume) {
+        return Math.max(0f, Math.min(1f, volume));
     }
 }
