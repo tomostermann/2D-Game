@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.badlogic.gdx.math.Rectangle;
 import com.hallowedblades.debug.DummyWorld;
 import com.hallowedblades.entities.Entity;
-import com.hallowedblades.entities.enemies.ExplodingPumpkin;
 import com.hallowedblades.entities.player.Player;
 import com.hallowedblades.entities.player.PlayerClass;
 import com.hallowedblades.entities.player.PlayerFactory;
@@ -69,11 +68,36 @@ class PumpkinBossTest {
     }
 
     @Test
-    void phaseTwoSummonsTwoPumpkins() {
+    void phaseTwoThrowsSixteenSeeds() {
         boss.takeDamage(250, null);
         boss.performAttack(player);
         boss.performAttack(player);
-        assertEquals(2, count(ExplodingPumpkin.class));
+        assertEquals(16, count(GhostBolt.class));
+    }
+
+    @Test
+    void chargeWaitsBeforeMoving() {
+        boss.performAttack(player);
+        assertTrue(boss.isPreparingCharge());
+
+        boss.update(0.5f);
+
+        assertEquals(100f, boss.getPosition().x, 0.01f);
+        assertEquals(100f, boss.getPosition().y, 0.01f);
+    }
+
+    @Test
+    void chargeKeepsItsDirection() {
+        player.getPosition().set(200, 100);
+        boss.performAttack(player);
+        boss.update(0.8f);
+
+        player.getPosition().set(100, 300);
+        boss.update(0.1f);
+
+        assertTrue(boss.isCharging());
+        assertTrue(boss.getPosition().x > 100f);
+        assertEquals(100f, boss.getPosition().y, 0.01f);
     }
 
     @Test
