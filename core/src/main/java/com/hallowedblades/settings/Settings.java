@@ -1,6 +1,8 @@
 package com.hallowedblades.settings;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Preferences;
 import com.hallowedblades.input.GameAction;
 
 import java.util.EnumMap;
@@ -18,12 +20,15 @@ import java.util.Map;
  */
 public final class Settings {
 
+    public static final String PREFERENCES_NAME = "hallowed-blades";
+
     private ControlMode controlMode = ControlMode.KEYBOARD_MOUSE;
     private Difficulty difficulty = Difficulty.NORMAL;
     private final Map<GameAction, Integer> keyBindings = new EnumMap<>(GameAction.class);
     private float masterVolume = 1f;
     private float musicVolume = 0.7f;
     private float soundVolume = 0.8f;
+    private boolean arrowKeys = false;
 
     /** Creates the default settings. */
     public Settings() {
@@ -33,6 +38,7 @@ public final class Settings {
     /** Restores the default keys: ZQSD, A / E, Escape, Enter, F1 / F2 for debug (AZERTY). */
     public void resetKeyBindings() {
         keyBindings.clear();
+        arrowKeys = false;
         keyBindings.put(GameAction.MOVE_UP, Input.Keys.W);
         keyBindings.put(GameAction.MOVE_DOWN, Input.Keys.S);
         keyBindings.put(GameAction.MOVE_LEFT, Input.Keys.A);
@@ -132,5 +138,49 @@ public final class Settings {
 
     private static float clampVolume(float volume) {
         return Math.max(0f, Math.min(1f, volume));
+    }
+
+    public boolean usesArrowKeys() {
+        return arrowKeys;
+    }
+
+    public void setArrowKeys(boolean arrowKeys) {
+        this.arrowKeys = arrowKeys;
+        if (arrowKeys) {
+            keyBindings.put(GameAction.MOVE_UP, Input.Keys.UP);
+            keyBindings.put(GameAction.MOVE_DOWN, Input.Keys.DOWN);
+            keyBindings.put(GameAction.MOVE_LEFT, Input.Keys.LEFT);
+            keyBindings.put(GameAction.MOVE_RIGHT, Input.Keys.RIGHT);
+        } else {
+            keyBindings.put(GameAction.MOVE_UP, Input.Keys.W);
+            keyBindings.put(GameAction.MOVE_DOWN, Input.Keys.S);
+            keyBindings.put(GameAction.MOVE_LEFT, Input.Keys.A);
+            keyBindings.put(GameAction.MOVE_RIGHT, Input.Keys.D);
+        }
+    }
+
+    public void save() {
+        if (Gdx.app == null) {
+            return;
+        }
+        Preferences preferences = Gdx.app.getPreferences(PREFERENCES_NAME);
+        preferences.putFloat("masterVolume", masterVolume);
+        preferences.putFloat("musicVolume", musicVolume);
+        preferences.putFloat("soundVolume", soundVolume);
+        preferences.putString("difficulty", difficulty.name());
+        preferences.putBoolean("arrowKeys", arrowKeys);
+        preferences.flush();
+    }
+
+    public void load() {
+        if (Gdx.app == null) {
+            return;
+        }
+        Preferences preferences = Gdx.app.getPreferences(PREFERENCES_NAME);
+        setMasterVolume(preferences.getFloat("masterVolume", masterVolume));
+        setMusicVolume(preferences.getFloat("musicVolume", musicVolume));
+        setSoundVolume(preferences.getFloat("soundVolume", soundVolume));
+        difficulty = Difficulty.valueOf(preferences.getString("difficulty", difficulty.name()));
+        setArrowKeys(preferences.getBoolean("arrowKeys", arrowKeys));
     }
 }

@@ -1,0 +1,13 @@
+#!/bin/sh
+
+echo "Lancement automatique des tests avant le push..."
+
+./gradlew core:check --console=plain
+
+if [ $? -ne 0 ]; then
+    echo "Des tests echouent : push annule."
+    exit 1
+fi
+
+echo "Tous les tests passent : push autorise."
+exit 0
