@@ -26,6 +26,11 @@ public class KeyboardMouseController implements InputController {
     private final Map<GameAction, Boolean> current = new EnumMap<>(GameAction.class);
     private final Map<GameAction, Boolean> previous = new EnumMap<>(GameAction.class);
     private final Vector2 lastAim = new Vector2(1, 0);
+    /**
+     * False until the first update. A key already held when the controller is created (Enter that
+     * validated the previous screen, for example) is not seen as "just pressed".
+     */
+    private boolean started;
 
     /**
      * Creates the controller used in the game.
@@ -58,9 +63,11 @@ public class KeyboardMouseController implements InputController {
     @Override
     public void update() {
         for (GameAction action : GameAction.values()) {
-            previous.put(action, current.get(action));
-            current.put(action, readAction(action));
+            boolean pressed = readAction(action);
+            previous.put(action, started ? current.get(action) : pressed);
+            current.put(action, pressed);
         }
+        started = true;
     }
 
     @Override

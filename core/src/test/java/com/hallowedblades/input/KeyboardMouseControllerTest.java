@@ -63,6 +63,7 @@ class KeyboardMouseControllerTest {
 
     @Test
     void justPressedLastsOneFrame() {
+        controller.update();
         fake.press(Input.Keys.Q);
 
         controller.update();
@@ -75,7 +76,23 @@ class KeyboardMouseControllerTest {
     }
 
     @Test
+    void keyHeldBeforeTheFirstUpdateIsNotJustPressed() {
+        fake.press(Input.Keys.ENTER);
+
+        controller.update();
+        assertTrue(controller.isPressed(GameAction.CONFIRM));
+        assertFalse(controller.isJustPressed(GameAction.CONFIRM));
+
+        fake.release(Input.Keys.ENTER);
+        controller.update();
+        fake.press(Input.Keys.ENTER);
+        controller.update();
+        assertTrue(controller.isJustPressed(GameAction.CONFIRM));
+    }
+
+    @Test
     void leftClickAttacks() {
+        controller.update();
         fake.pressButton(Input.Buttons.LEFT);
         controller.update();
 

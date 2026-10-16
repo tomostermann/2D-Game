@@ -38,6 +38,8 @@ import com.hallowedblades.events.PlayerDiedEvent;
 import com.hallowedblades.input.GameAction;
 import com.hallowedblades.world.RunStats;
 import com.hallowedblades.bonus.BonusFactory;
+import com.hallowedblades.HallowedBlades;
+import com.hallowedblades.engine.ScreenType;
 
 import java.util.Random;
 import com.hallowedblades.entities.boss.Boss;
@@ -49,7 +51,8 @@ import com.hallowedblades.world.Web;
 public class GameScreen extends ScreenAdapter {
     public static final boolean DEBUG = true;
 
-    private boolean paused = false;
+    private PauseOverlay pauseMenu;
+    private boolean disposed;
 
     private GameStage stage;
     private CameraController cameraController;
@@ -109,6 +112,8 @@ public class GameScreen extends ScreenAdapter {
 
         batch = new SpriteBatch();
         font = new BitmapFont();
+        pauseMenu = new PauseOverlay(this::quitToMenu, () -> { }, () -> false);
+        pauseMenu.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         listenToEvents();
 
 
@@ -166,13 +171,13 @@ public class GameScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
+        input.update();
         if (endTitle != null && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
             restart();
             return;
         }
 
         if (bonusChoice.isOpen() && endTitle == null) {
-            input.update();
             bonusChoice.handleInput(input);
             bonusChoice.handleMouse(Gdx.input.getX(), Gdx.input.getY(),
                     Gdx.input.isButtonJustPressed(Input.Buttons.LEFT));
@@ -180,20 +185,38 @@ public class GameScreen extends ScreenAdapter {
             return;
         }
 
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            paused = !paused;
-            Gdx.app.log("GameScreen", "Pause:" + paused);
+        if (pauseMenu.isOpen()) {
+            pauseMenu.handleInput(input);
+            pauseMenu.handleMouse(Gdx.input.getX(), Gdx.input.getY(),
+                    Gdx.input.isButtonJustPressed(Input.Buttons.LEFT));
+            if (!disposed) {
+                draw();
+            }
+            return;
         }
 
-        if (!paused && endTitle == null) {
+        if (endTitle == null && input.isJustPressed(GameAction.PAUSE)) {
+            pauseMenu.open();
+            draw();
+            return;
+        }
+
+        if (endTitle == null) {
             update(delta);
         }
 
         draw();
     }
 
+    private void quitToMenu() {
+        if (Gdx.app.getApplicationListener() instanceof HallowedBlades game) {
+            game.getScreens().goTo(ScreenType.MAIN_MENU);
+        } else {
+            Gdx.app.exit();
+        }
+    }
+
     private void update(float delta) {
-        input.update();
         handleDebugKeys();
         stats.addTime(delta);
         stage.update(delta);
@@ -290,6 +313,7 @@ public class GameScreen extends ScreenAdapter {
 
         hud.draw(batch, shapes, font);
         bonusChoice.draw(batch, shapes, font);
+        pauseMenu.draw(batch, shapes, font);
 
         if (endTitle != null) {
             drawEndScreen();
@@ -329,10 +353,12 @@ public class GameScreen extends ScreenAdapter {
         viewport.update(width, height);
         hud.resize(width, height);
         bonusChoice.resize(width, height);
+        pauseMenu.resize(width, height);
     }
 
     @Override
     public void dispose() {
+        disposed = true;
         mapRenderer.dispose();
         stage.getMap().dispose();
         shapes.dispose();
