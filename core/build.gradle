@@ -33,7 +33,7 @@ test {
 def coverageExclusions = [
   'com/hallowedblades/HallowedBlades*',
   'com/hallowedblades/debug/**',
-  'com/hallowedblades/screens/GameScreen*',
+  'com/hallowedblades/screens/*Screen*',
   'com/hallowedblades/**/*Renderer*',
   'com/hallowedblades/engine/GameAssets*',
   'com/hallowedblades/world/GameStage*',

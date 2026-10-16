@@ -57,6 +57,14 @@ public class GameStateManager {
         current = type;
     }
 
+    /**
+     * @param type screen to check
+     * @return true if a screen was registered for this type (used to grey out a menu button)
+     */
+    public boolean isRegistered(ScreenType type) {
+        return factories.containsKey(type);
+    }
+
     /** @return the screen currently shown, or null before the first {@link #goTo(ScreenType)} */
     public ScreenType getCurrent() {
         return current;

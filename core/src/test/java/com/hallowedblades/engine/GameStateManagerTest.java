@@ -94,6 +94,12 @@ class GameStateManagerTest {
     }
 
     @Test
+    void knowsWhichScreensAreRegistered() {
+        assertTrue(screens.isRegistered(ScreenType.GAME));
+        assertFalse(screens.isRegistered(ScreenType.OPTIONS));
+    }
+
+    @Test
     void everyScreenTypeHasAName() {
         for (ScreenType type : ScreenType.values()) {
             assertEquals(type, ScreenType.valueOf(type.name()));
