@@ -51,6 +51,7 @@ public class Menu {
 
     private final List<Item> items = new ArrayList<>();
     private int selected;
+    private Runnable backAction;
 
     /**
      * Adds a button that is always enabled.
@@ -76,6 +77,17 @@ public class Menu {
         if (!items.get(selected).isEnabled()) {
             selected = items.size() - 1;
         }
+        return this;
+    }
+
+    /**
+     * Sets what the back action (Escape / B) does, for example going back to the main menu.
+     *
+     * @param action action run on back, null for nothing
+     * @return this menu, to chain the calls
+     */
+    public Menu onBack(Runnable action) {
+        this.backAction = action;
         return this;
     }
 
@@ -128,16 +140,20 @@ public class Menu {
     }
 
     /**
-     * Reads the up / down / confirm actions (keyboard or gamepad).
+     * Reads the up / down (or left / right), confirm and back actions (keyboard or gamepad).
      *
      * @param input input of the player
      */
     public void handleInput(InputController input) {
-        if (input.isJustPressed(GameAction.MOVE_UP)) {
+        if (input.isJustPressed(GameAction.MOVE_UP) || input.isJustPressed(GameAction.MOVE_LEFT)) {
             selectPrevious();
         }
-        if (input.isJustPressed(GameAction.MOVE_DOWN)) {
+        if (input.isJustPressed(GameAction.MOVE_DOWN) || input.isJustPressed(GameAction.MOVE_RIGHT)) {
             selectNext();
+        }
+        if (backAction != null && input.isJustPressed(GameAction.BACK)) {
+            backAction.run();
+            return;
         }
         if (input.isJustPressed(GameAction.CONFIRM)) {
             confirm();
@@ -161,6 +177,23 @@ public class Menu {
                 }
                 return;
             }
+        }
+    }
+
+    /**
+     * Places the buttons side by side, centered on {@code centerX}.
+     *
+     * @param centerX horizontal center of the row
+     * @param bottomY bottom of the buttons
+     * @param width   width of a button
+     * @param height  height of a button
+     * @param gap     space between two buttons
+     */
+    public void layoutRow(float centerX, float bottomY, float width, float height, float gap) {
+        float total = items.size() * width + (items.size() - 1) * gap;
+        float x = centerX - total / 2f;
+        for (int i = 0; i < items.size(); i++) {
+            items.get(i).bounds.set(x + i * (width + gap), bottomY, width, height);
         }
     }
 

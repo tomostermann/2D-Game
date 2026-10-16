@@ -73,9 +73,19 @@ public class GameScreen extends ScreenAdapter {
     private BonusFactory bonusFactory;
     private BonusChoiceOverlay bonusChoice;
 
+    private final PlayerClass playerClass;
+
+    public GameScreen() {
+        this(PlayerClass.WARRIOR);
+    }
+
+    public GameScreen(PlayerClass playerClass) {
+        this.playerClass = playerClass;
+    }
+
     @Override
     public void show() {
-        run = new RunState(PlayerClass.WARRIOR);
+        run = new RunState(playerClass);
         stageManager = new StageManager(run);
         stats = new RunStats();
         bonusFactory = BonusFactory.createDefault(new Random());
@@ -150,7 +160,7 @@ public class GameScreen extends ScreenAdapter {
 
     private void restart() {
         Game game = (Game) Gdx.app.getApplicationListener();
-        game.setScreen(new GameScreen());
+        game.setScreen(new GameScreen(run.getPlayerClass()));
         dispose();
     }
 

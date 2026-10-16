@@ -5,7 +5,18 @@ package com.hallowedblades.entities.player;
  */
 public enum PlayerClass {
     /** Melee, high health, medium damage. */
-    WARRIOR,
+    WARRIOR("Guerrier"),
     /** Melee, fast and fragile, high damage. */
-    ASSASSIN
+    ASSASSIN("Assassin");
+
+    private final String displayName;
+
+    PlayerClass(String displayName) {
+        this.displayName = displayName;
+    }
+
+    /** @return name shown to the player */
+    public String getDisplayName() {
+        return displayName;
+    }
 }

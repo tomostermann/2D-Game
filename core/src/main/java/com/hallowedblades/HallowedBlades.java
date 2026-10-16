@@ -3,7 +3,9 @@ package com.hallowedblades;
 import com.badlogic.gdx.Game;
 import com.hallowedblades.engine.GameStateManager;
 import com.hallowedblades.engine.ScreenType;
+import com.hallowedblades.entities.player.PlayerClass;
 import com.hallowedblades.events.EventBus;
+import com.hallowedblades.screens.ClassSelectScreen;
 import com.hallowedblades.screens.GameScreen;
 import com.hallowedblades.screens.MainMenuScreen;
 import com.hallowedblades.settings.Settings;
@@ -17,6 +19,7 @@ public class HallowedBlades extends Game {
     private Settings settings;
     private EventBus eventBus;
     private GameStateManager screens;
+    private PlayerClass selectedClass = PlayerClass.WARRIOR;
 
     @Override
     public void create() {
@@ -26,9 +29,9 @@ public class HallowedBlades extends Game {
 
         // Uncomment your line when your screen exists (one line each = no merge conflict).
         screens.register(ScreenType.MAIN_MENU, () -> new MainMenuScreen(this));
-        // screens.register(ScreenType.CLASS_SELECT, () -> new ClassSelectScreen(this));
+        screens.register(ScreenType.CLASS_SELECT, () -> new ClassSelectScreen(this));
         // screens.register(ScreenType.OPTIONS, () -> new OptionsScreen(this));
-        screens.register(ScreenType.GAME, GameScreen::new);
+        screens.register(ScreenType.GAME, () -> new GameScreen(selectedClass));
         // screens.register(ScreenType.END, () -> new EndScreen(this));
         screens.goTo(ScreenType.MAIN_MENU);
     }
@@ -46,5 +49,17 @@ public class HallowedBlades extends Game {
     /** @return the screen manager */
     public GameStateManager getScreens() {
         return screens;
+    }
+
+    /** @return class chosen on the class choice screen, used when the game starts */
+    public PlayerClass getSelectedClass() {
+        return selectedClass;
+    }
+
+    /**
+     * @param selectedClass class chosen by the player
+     */
+    public void setSelectedClass(PlayerClass selectedClass) {
+        this.selectedClass = selectedClass;
     }
 }

@@ -151,6 +151,40 @@ class MenuTest {
     }
 
     @Test
+    void leftAndRightAlsoMoveTheSelection() {
+        press(GameAction.MOVE_RIGHT);
+        assertEquals(2, menu.getSelectedIndex());
+        press(GameAction.MOVE_LEFT);
+        assertEquals(0, menu.getSelectedIndex());
+    }
+
+    @Test
+    void backRunsTheBackAction() {
+        menu.onBack(() -> clicked.add("Retour"));
+
+        press(GameAction.BACK);
+
+        assertEquals(List.of("Retour"), clicked);
+    }
+
+    @Test
+    void backDoesNothingWithoutBackAction() {
+        press(GameAction.BACK);
+
+        assertTrue(clicked.isEmpty());
+    }
+
+    @Test
+    void rowLayoutPutsTheButtonsSideBySide() {
+        menu.layoutRow(400, 100, 100, 50, 20);
+
+        assertEquals(230, menu.getItems().get(0).getBounds().x, 0.01f);
+        assertEquals(350, menu.getItems().get(1).getBounds().x, 0.01f);
+        assertEquals(470, menu.getItems().get(2).getBounds().x, 0.01f);
+        assertEquals(100, menu.getItems().get(2).getBounds().y, 0.01f);
+    }
+
+    @Test
     void emptyMenuDoesNothing() {
         Menu empty = new Menu();
 
