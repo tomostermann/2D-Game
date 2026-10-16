@@ -41,3 +41,20 @@ For example, `core:clean` removes `build` folder only from the `core` project.
 
 L'atlas des personnages est généré par `tools/pack_characters.py` à partir du pack (voir l'en-tête du script).
 
+## Tests automatiques
+
+Les tests (JUnit + couverture JaCoCo) se lancent automatiquement **avant chaque `git push`**,
+grâce au hook `.githooks/pre-push` : si un test échoue, le push est bloqué.
+
+Pour l'activer (une seule fois par ordinateur) :
+
+    git config core.hooksPath .githooks
+
+Lancer les tests à la main :
+
+    ./gradlew core:check
+
+Rapports générés après les tests :
+
+- JUnit : `core/build/reports/tests/test/index.html`
+- Couverture JaCoCo : `core/build/reports/jacoco/test/html/index.html`

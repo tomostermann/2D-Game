@@ -42,10 +42,23 @@ class GameAssetsTest {
             }
             assertEquals(1, counts.get(GameAssets.regionName(character, "dead", null)));
         }
-        for (Direction direction : Direction.values()) {
-            assertEquals(4, counts.get(GameAssets.regionName("ghost", "walk", direction)));
-            assertEquals(1, counts.get(GameAssets.regionName("ghost", "idle", direction)));
+        for (String monster : new String[]{"ghost", "wolf", "pumpkin", "giantspider", "smallspider"}) {
+            for (Direction direction : Direction.values()) {
+                assertEquals(4, counts.get(GameAssets.regionName(monster, "walk", direction)));
+                assertEquals(1, counts.get(GameAssets.regionName(monster, "idle", direction)));
+            }
         }
+        assertEquals(5, counts.get(GameAssets.regionName("pumpkinboss", "idle", null)));
+    }
+
+    @Test
+    void everySkillEffectIsInTheAtlas() {
+        Map<String, Integer> counts = frameCounts();
+        assertEquals(2, counts.get("shuriken-fly"));
+        assertEquals(2, counts.get("circleshuriken-fly"));
+        assertEquals(4, counts.get("ghostbolt-fly"));
+        assertEquals(7, counts.get("whirlwind-spin"));
+        assertEquals(5, counts.get("charge-aura"));
     }
 
     @Test
