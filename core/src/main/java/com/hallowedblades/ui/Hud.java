@@ -4,6 +4,9 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.hallowedblades.bonus.Bonus;
+import com.hallowedblades.input.AutoInputController;
+import com.hallowedblades.input.GamepadController;
+import com.hallowedblades.input.InputController;
 import com.hallowedblades.bonus.SecondChance;
 import com.hallowedblades.entities.GameCharacter;
 import com.hallowedblades.entities.player.Player;
@@ -205,9 +208,39 @@ public class Hud {
     }
 
     /**
+     * Tells if the player is playing with a gamepad, to show the gamepad buttons instead of the
+     * keys.
+     *
+     * @return true if the last device used is a gamepad
+     */
+    public boolean isUsingGamepad() {
+        InputController input = player.getInput();
+        return input instanceof GamepadController
+            || input instanceof AutoInputController auto && auto.isUsingGamepad();
+    }
+
+    /**
+     * Returns the key or button of the first skill, for the device in use.
+     *
+     * @return "LB" with a gamepad, "A" with the keyboard
+     */
+    public String getPrimaryKey() {
+        return isUsingGamepad() ? "LB" : "A";
+    }
+
+    /**
+     * Returns the key or button of the second skill, for the device in use.
+     *
+     * @return "RB" with a gamepad, "E" with the keyboard
+     */
+    public String getSecondaryKey() {
+        return isUsingGamepad() ? "RB" : "E";
+    }
+
+    /**
      * Gives the text shown for a skill.
      *
-     * @param key   key shown before the name ("A" or "E")
+     * @param key   key shown before the name ("A", "E", "LB" or "RB")
      * @param skill skill to describe, may be null
      * @return text of a skill, for example "[A] Charge  prete" or "[E] Tournoiement  3.2 s"
      */
