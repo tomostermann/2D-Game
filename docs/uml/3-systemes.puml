@@ -1,0 +1,151 @@
+@startuml 3-systemes
+!include _style.iuml
+title Hallowed Blades - UML final (3/5) : monde, événements, IA, écrans
+
+abstract class Entity
+abstract class Enemy
+
+interface GameWorld {
+  + getPlayer() : Player
+  + addEntity(e : Entity)
+  + findTargetsInArea(area, team) : List<GameCharacter>
+  + findTargetsInRadius(center, r, team) : List<GameCharacter>
+  + collidesWithMap(bounds : Rectangle) : boolean
+  + getEventBus() : EventBus
+}
+class GameStage {
+  + update(delta : float)
+  + addCamp(camp : Camp)
+  - checkCamps()
+}
+class DummyWorld
+class Camp {
+  + addEnemy(e : Enemy)
+  + justCleared() : boolean
+  + isCleared() : boolean
+}
+class BossGate {
+  + blocks(r : Rectangle) : boolean
+  + isOpen() : boolean
+}
+class StageManager {
+  + createStage(bus : EventBus) : GameStage
+  + getBoss() : Boss
+}
+class RunStats {
+  + addTime(delta : float)
+  + addKill()
+}
+class RunResult <<record>> {
+  victory, playerClass, time
+  enemiesKilled, bonusNames
+}
+
+interface GameEvent
+interface "EventListener<T>" as EventListener {
+  + onEvent(event : T)
+}
+class EventBus {
+  + subscribe(type, listener)
+  + unsubscribe(type, listener)
+  + publish(event : GameEvent)
+}
+class CampClearedEvent <<record>>
+class BossKilledEvent <<record>>
+class PlayerDiedEvent <<record>>
+class PlayerAttackedEvent <<record>>
+class EnemyKilledEvent <<record>>
+
+interface EnemyState {
+  + update(enemy : Enemy, delta : float) : EnemyState
+}
+class IdleState
+class ChaseState
+class AttackState
+
+class HallowedBlades {
+  - settings : Settings
+  - selectedClass : PlayerClass
+  - lastResult : RunResult
+}
+class GameStateManager {
+  - factories : Map<ScreenType, Supplier<Screen>>
+  + register(type, factory)
+  + goTo(type : ScreenType)
+  + isRegistered(type) : boolean
+}
+enum ScreenType {
+  MAIN_MENU
+  CLASS_SELECT
+  OPTIONS
+  GAME
+  END
+}
+class MainMenuScreen
+class ClassSelectScreen
+class OptionsScreen <<prévu>>
+class GameScreen
+class EndScreen
+class PauseOverlay
+class BonusChoiceOverlay {
+  + open()
+  + confirm() : Bonus
+}
+class Hud
+class Menu {
+  + add(label, action : Runnable) : Menu
+  + handleInput(input)
+  + confirm()
+}
+class GameAssets
+
+Entity --> GameWorld : world
+GameWorld <|.. GameStage
+GameWorld <|.. DummyWorld
+GameWorld --> EventBus
+GameStage *-- "2..3" Camp
+GameStage *-- "1" BossGate
+Camp o-- "*" Enemy
+StageManager ..> GameStage : crée
+
+EventBus o-- "*" EventListener
+EventBus ..> GameEvent
+GameEvent <|.. CampClearedEvent
+GameEvent <|.. BossKilledEvent
+GameEvent <|.. PlayerDiedEvent
+GameEvent <|.. PlayerAttackedEvent
+GameEvent <|.. EnemyKilledEvent
+
+Enemy --> EnemyState
+EnemyState <|.. IdleState
+EnemyState <|.. ChaseState
+EnemyState <|.. AttackState
+
+HallowedBlades *-- GameStateManager
+GameStateManager --> ScreenType
+GameStateManager ..> MainMenuScreen
+GameStateManager ..> ClassSelectScreen
+GameStateManager ..> OptionsScreen
+GameStateManager ..> GameScreen
+GameStateManager ..> EndScreen
+MainMenuScreen *-- Menu
+ClassSelectScreen *-- Menu
+EndScreen *-- Menu
+PauseOverlay *-- Menu
+GameScreen *-- GameStage
+GameScreen *-- StageManager
+GameScreen *-- PauseOverlay
+GameScreen *-- BonusChoiceOverlay
+GameScreen *-- Hud
+GameScreen *-- RunStats
+GameScreen ..> RunResult : crée
+EndScreen ..> RunResult : affiche
+GameScreen ..> GameAssets
+
+note right of EnemyState
+  <b>State</b>
+  Un état = une classe (Idle, Chase, Attack).
+  update() fait agir l'ennemi puis renvoie
+  l'état suivant. Voir le diagramme 4.
+end note
+@enduml

@@ -1,0 +1,193 @@
+@startuml 1-entites
+!include _style.iuml
+title Hallowed Blades - UML final (1/5) : entités, stats et dégâts
+
+abstract class Entity {
+  # position : Vector2
+  # width : float
+  # height : float
+  # world : GameWorld
+  - removed : boolean
+  + {abstract} update(delta : float)
+  + getBounds() : Rectangle
+  + getBoundsAt(x : float, y : float) : Rectangle
+  + markForRemoval()
+}
+
+interface Damageable {
+  + takeDamage(raw : float, source : GameCharacter) : float
+  + heal(amount : float)
+  + getHealth() : float
+  + getMaxHealth() : float
+  + isDead() : boolean
+}
+
+abstract class GameCharacter {
+  # stats : Stats
+  # health : float
+  # facing : Vector2
+  - team : Team
+  - effects : List<StatusEffect>
+  + update(delta : float)
+  # {abstract} updateBehavior(delta : float)
+  + dealDamage(target : Damageable, damage : float) : float
+  # modifyOutgoingDamage(target, damage) : float
+  # onDamageDealt(target, dealt)
+  # tryPreventDeath() : boolean
+  # onDeath(killer : GameCharacter)
+  + applyEffect(effect : StatusEffect)
+  + getEffectiveMoveSpeed() : float
+  + getEffectiveDefense() : float
+}
+
+enum Team {
+  PLAYER
+  ENEMY
+  + opposite() : Team
+}
+
+interface Stats {
+  + getMaxHealth() : float
+  + getDamage() : float
+  + getDefense() : float
+  + getMoveSpeed() : float
+  + getAttackSpeed() : float
+  + getCooldownMultiplier() : float
+}
+class BaseStats
+abstract class StatsDecorator {
+  # wrapped : Stats
+}
+abstract class StatBonus
+class DamageBonus
+class DefenseBonus
+class HealthBonus
+class CooldownBonus
+class DifficultyStats {
+  - multiplier : float
+}
+
+class StatusEffect {
+  - type : StatusEffectType
+  - magnitude : float
+  - remaining : float
+  + update(delta : float)
+  + isExpired() : boolean
+}
+enum StatusEffectType {
+  SLOW
+  DEFENSE_DOWN
+  SHIELD
+  SPEED_BOOST
+  INVISIBLE
+}
+
+abstract class Player
+class Warrior
+class Assassin
+abstract class Enemy {
+  - state : EnemyState
+  - home : Vector2
+  + canSeeTarget() : boolean
+  + isTargetInAttackRange() : boolean
+  + moveTowards(dest : Vector2, delta : float)
+  + attackTarget()
+  # getDetectionRadius() : float
+  # getAttackRange() : float
+  # getAttackDelay() : float
+  # performAttack(target : Player)
+}
+class Skeleton
+class Ghost
+class Wolf
+class ExplodingPumpkin
+class GiantSpider
+class SmallSpider
+class SpiderPowers {
+  + update(owner : Enemy, delta : float)
+}
+abstract class Boss {
+  + {static} PHASE_TWO_LIMIT = 0.5
+  + isPhaseTwo() : boolean
+}
+class PumpkinBoss {
+  + isPreparingCharge() : boolean
+  + isCharging() : boolean
+}
+class SpiderBoss
+enum EnemyType {
+  SKELETON, GHOST, WOLF
+  PUMPKIN, GIANT_SPIDER
+}
+class EnemyFactory {
+  + {static} create(type, x, y) : Enemy
+}
+class Web
+abstract class Projectile {
+  # owner : GameCharacter
+  # velocity : Vector2
+  # damage : float
+  # {abstract} onHit(target : GameCharacter)
+}
+class GhostBolt
+class Shuriken
+class CircleShuriken
+
+Entity <|-- GameCharacter
+Entity <|-- Projectile
+Damageable <|.. GameCharacter
+GameCharacter <|-- Player
+GameCharacter <|-- Enemy
+Player <|-- Warrior
+Player <|-- Assassin
+Enemy <|-- Skeleton
+Enemy <|-- Ghost
+Enemy <|-- Wolf
+Enemy <|-- ExplodingPumpkin
+Enemy <|-- GiantSpider
+Enemy <|-- SmallSpider
+Enemy <|-- Boss
+Boss <|-- PumpkinBoss
+Boss <|-- SpiderBoss
+GiantSpider *-- SpiderPowers
+SpiderBoss *-- SpiderPowers
+SpiderPowers ..> Web : pose
+SpiderPowers ..> SmallSpider : invoque
+Entity <|-- Web
+EnemyFactory ..> Enemy : crée
+EnemyFactory --> EnemyType
+Projectile <|-- GhostBolt
+Projectile <|-- Shuriken
+Projectile <|-- CircleShuriken
+Ghost ..> GhostBolt : tire
+
+GameCharacter --> "1" Stats
+GameCharacter --> "1" Team
+GameCharacter *-- "*" StatusEffect
+StatusEffect --> StatusEffectType
+Stats <|.. BaseStats
+Stats <|.. StatsDecorator
+StatsDecorator o--> "1" Stats : wrapped
+StatsDecorator <|-- StatBonus
+StatsDecorator <|-- DifficultyStats
+StatBonus <|-- DamageBonus
+StatBonus <|-- DefenseBonus
+StatBonus <|-- HealthBonus
+StatBonus <|-- CooldownBonus
+Projectile --> GameCharacter : owner
+
+
+note bottom of StatsDecorator
+  <b>Decorator</b>
+  Un bonus de stats enveloppe les stats
+  actuelles : new DamageBonus(stats).
+  Les bonus s'empilent.
+  DifficultyStats renforce les ennemis
+  selon la difficulté et le stage.
+end note
+
+
+note bottom of EnemyFactory
+  <b>Factory</b>
+end note
+@enduml

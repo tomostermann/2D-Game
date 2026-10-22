@@ -28,10 +28,46 @@ test {
   finalizedBy jacocoTestReport
 }
 
+// Classes left out of the coverage: drawing, window and file loading only (no game logic).
+// The logic they show is tested in the classes they call (Hud, BonusChoiceOverlay...).
+def coverageExclusions = [
+  'com/hallowedblades/HallowedBlades*',
+  'com/hallowedblades/debug/**',
+  'com/hallowedblades/screens/*Screen*',
+  'com/hallowedblades/**/*Renderer*',
+  'com/hallowedblades/engine/GameAssets*',
+  'com/hallowedblades/world/GameStage*',
+  'com/hallowedblades/world/CameraController*',
+  'com/hallowedblades/input/GdxGamepad*'
+]
+
+def logicClasses = sourceSets.main.output.classesDirs.collect { dir ->
+  fileTree(dir) { exclude coverageExclusions }
+}
+
 jacocoTestReport {
   dependsOn test
+  classDirectories.setFrom(files(logicClasses))
   reports {
     xml.required = true
     html.required = true
   }
 }
+
+// ./gradlew core:check (or core:jacocoTestCoverageVerification) fails if the logic is covered
+// under 80 % of its instructions.
+jacocoTestCoverageVerification {
+  dependsOn jacocoTestReport
+  classDirectories.setFrom(files(logicClasses))
+  violationRules {
+    rule {
+      limit {
+        counter = 'INSTRUCTION'
+        value = 'COVEREDRATIO'
+        minimum = 0.80
+      }
+    }
+  }
+}
+
+check.dependsOn jacocoTestCoverageVerification

@@ -15,7 +15,11 @@ public enum BonusRarity {
         this.chance = chance;
     }
 
-    /** @return the probability, between 0 and 1, that a proposed bonus is of this category */
+    /**
+     * Returns the probability, between 0 and 1, that a proposed bonus is of this category.
+     *
+     * @return the probability, between 0 and 1, that a proposed bonus is of this category
+     */
     public float getChance() {
         return chance;
     }

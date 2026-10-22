@@ -1,0 +1,55 @@
+@startuml 4-etats
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam note {
+  BackgroundColor #FFF6D5
+  BorderColor #C9A227
+}
+title Hallowed Blades - UML final (4/5) : états de l'IA et du boss
+
+state "IA d'un ennemi (pattern State)" as AI {
+  [*] --> Idle
+  Idle : retourne à son point de départ (home)
+  Chase : se déplace vers le joueur
+  Attack : attackTarget() quand le cooldown est fini
+
+  Idle --> Chase : canSeeTarget()\n(joueur dans le rayon de détection)
+  Chase --> Idle : !canSeeTarget()\n(trop loin, mort ou INVISIBLE)
+  Chase --> Attack : isTargetInAttackRange()
+  Attack --> Chase : !isTargetInAttackRange()
+}
+
+note right of AI
+  Un joueur INVISIBLE (cercle de shurikens
+  de l'Assassin) n'est plus vu :
+  l'ennemi repasse en Idle.
+end note
+
+state "Boss (phases)" as BOSS {
+  [*] --> Phase1
+  Phase1 : délai d'attaque normal
+  Phase2 : délai d'attaque / 2
+  Phase1 --> Phase2 : PV < 50 %\n(isPhaseTwo())
+  Phase2 --> Mort : PV = 0
+  Mort : publie BossKilledEvent
+  Mort --> [*]
+}
+
+state "Attaques de la Citrouille géante" as PUMPKIN {
+  [*] --> Poursuite
+  Poursuite : IA normale (Chase / Attack)
+  Preparation : windUp, la citrouille s'arrête
+  Charge : fonce tout droit, dégâts x2\nau premier contact
+  Pluie : pluie de graines\n(plus de graines en phase 2)
+  Poursuite --> Preparation : attaque impaire
+  Preparation --> Charge : fin du windUp
+  Charge --> Poursuite : fin de la charge
+  Poursuite --> Pluie : attaque paire
+  Pluie --> Poursuite
+}
+BOSS -[hidden]-> PUMPKIN
+@enduml

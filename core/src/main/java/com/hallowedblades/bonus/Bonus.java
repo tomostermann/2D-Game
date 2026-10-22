@@ -13,13 +13,25 @@ import com.hallowedblades.entities.player.Player;
  */
 public interface Bonus {
 
-    /** @return the name shown on the bonus screen */
+    /**
+     * Returns the name shown on the bonus screen.
+     *
+     * @return the name shown on the bonus screen
+     */
     String getName();
 
-    /** @return the description shown on the bonus screen */
+    /**
+     * Returns the description shown on the bonus screen.
+     *
+     * @return the description shown on the bonus screen
+     */
     String getDescription();
 
-    /** @return the category of the bonus */
+    /**
+     * Returns the category of the bonus.
+     *
+     * @return the category of the bonus
+     */
     BonusRarity getRarity();
 
     /**
@@ -28,6 +40,35 @@ public interface Bonus {
      * @param player player receiving the bonus
      */
     void apply(Player player);
+
+    /**
+     * Tells if the bonus is used once when it is chosen.
+     *
+     * @return true for a bonus used right away and not kept in the active bonuses (the heal)
+     */
+    default boolean isInstant() {
+        return false;
+    }
+
+    /**
+     * Tells the factory whether this bonus can be proposed now. By default a stat bonus can always
+     * be offered and a special bonus only if the player does not already have it (Second chance
+     * is therefore never offered twice).
+     *
+     * @param player player who will choose
+     * @return true if the bonus can be in the next choice
+     */
+    default boolean canBeOfferedTo(Player player) {
+        if (getRarity() != BonusRarity.SPECIAL) {
+            return true;
+        }
+        for (Bonus owned : player.getBonuses()) {
+            if (owned.getClass() == getClass()) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /**
      * Changes the damage of every hit of the player. Used by Execution.
@@ -49,7 +90,6 @@ public interface Bonus {
      * @param dealt  health removed from the target
      */
     default void onDamageDealt(Player player, Damageable target, float dealt) {
-        // Nothing by default.
     }
 
     /**

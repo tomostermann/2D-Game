@@ -17,7 +17,11 @@ public enum Difficulty {
         this.enemyMultiplier = enemyMultiplier;
     }
 
-    /** @return the multiplier applied to enemy health and damage */
+    /**
+     * Returns the multiplier applied to enemy health and damage.
+     *
+     * @return the multiplier applied to enemy health and damage
+     */
     public float getEnemyMultiplier() {
         return enemyMultiplier;
     }

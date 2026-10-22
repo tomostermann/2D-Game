@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Publish / subscribe channel between the parts of the game (Observer pattern).
+ * Publish / subscribe channel between the parts of the game.
  *
  * <p>The code that publishes an event does not know who listens to it. For example the camp
  * publishes {@link CampClearedEvent} and the bonus screen opens, without either class knowing
@@ -26,6 +26,10 @@ public class EventBus {
 
     private final Map<Class<? extends GameEvent>, List<EventListener<? extends GameEvent>>> listeners =
         new HashMap<>();
+
+    /** Creates an event bus with no listener. */
+    public EventBus() {
+    }
 
     /**
      * Registers a listener for one type of event.

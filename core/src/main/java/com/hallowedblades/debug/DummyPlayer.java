@@ -35,12 +35,6 @@ public class DummyPlayer extends Player {
         super(x, y, 16f, 16f, stats, PlayerClass.WARRIOR);
     }
 
-    /** Does nothing. */
-    @Override
-    public void attack() {
-        // Dummy.
-    }
-
     /**
      * Does nothing.
      *
@@ -48,6 +42,5 @@ public class DummyPlayer extends Player {
      */
     @Override
     protected void updateBehavior(float delta) {
-        // Dummy.
     }
 }

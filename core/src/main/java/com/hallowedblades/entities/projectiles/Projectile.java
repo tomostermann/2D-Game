@@ -69,7 +69,11 @@ public abstract class Projectile extends Entity {
         markForRemoval();
     }
 
-    /** @return the character that threw the projectile */
+    /**
+     * Returns the character that threw the projectile.
+     *
+     * @return the character that threw the projectile
+     */
     public GameCharacter getOwner() {
         return owner;
     }

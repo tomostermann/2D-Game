@@ -38,7 +38,7 @@ Ajouter quelque chose (un nouvel événement, une méthode `default`) ne casse r
 ## 3. Règles de code
 
 - **Logique ≠ affichage.** Les entités n'ont pas de `render` ni de `Texture`. Le dessin est fait dans des classes à part (écran, HUD). Résultat : tout est testable sans fenêtre.
-- **Unités.** 1 unité monde = 1 pixel du sprite d'origine. Écran virtuel 640 × 360 (`GameConfig`). Vitesses en unités/seconde, durées en secondes.
+- **Unités.** 1 unité monde = 1 pixel du sprite d'origine (tuiles et personnages en 16 × 16). Écran virtuel 320 × 180 (`GameConfig`). Vitesses en unités/seconde, durées en secondes.
 - **Position = centre** de l'entité. `getBounds()` donne la hitbox.
 - **`update(float delta)`** pour toute logique. Jamais de logique dans `render`.
 - **Dégâts :** toujours `attaquant.dealDamage(cible, degats)`, jamais `cible.takeDamage` directement (sinon les bonus ne s'appliquent pas). Un projectile appelle `owner.dealDamage(...)`.
@@ -67,3 +67,12 @@ Ajouter quelque chose (un nouvel événement, une méthode `default`) ne casse r
 - Le Loup : Tom publie `PlayerAttackedEvent` à chaque attaque, le Loup l'écoute.
 - Les effets : shurikens et toiles font `cible.applyEffect(new StatusEffect(SLOW, 0.5f, 1f))`.
 - Seconde chance, Vol de vie, Exécution : ce sont des `Bonus` qui redéfinissent `onLethalDamage`, `onDamageDealt`, `modifyOutgoingDamage`. `Player` les appelle tout seul.
+
+## 6. Assets
+
+- Pack de base : **Ninja Adventure** (CC0). On reste dans ce style pour que tout soit cohérent.
+- Personnages : un seul atlas, `assets/sprites/characters.atlas`, chargé par `GameAssets`. Régions nommées `<perso>-<anim>-<direction>` (ex. `warrior-walk-down`, 4 images), `idle` et `attack` (1 image par direction), `dead` (sans direction). `Direction.fromVector(facing)` donne la direction à afficher.
+- Ajouter un perso : une ligne dans `CHARACTERS` de `tools/pack_characters.py`, puis relancer le script.
+- Tilesets Tiled (16 × 16) : `assets/maps/tilesets/` (`floor`, `floor-detail`, `nature`, `element`, `village-abandoned`), chacun avec son `.tsx`.
+- Le zip du pack n'est pas versionné (`*.zip` dans `.gitignore`).
+

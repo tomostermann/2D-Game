@@ -5,36 +5,25 @@ import com.badlogic.gdx.math.Vector2;
 import com.hallowedblades.world.GameWorld;
 
 /**
- * Base class of every object that lives in the game world (characters, projectiles...).
- *
- * <p>Conventions shared by the whole project:</p>
- * <ul>
- *     <li>{@link #position} is the <b>center</b> of the entity, in world units (see
- *     {@link com.hallowedblades.engine.GameConfig}).</li>
- *     <li>An entity only holds logic. Drawing is done by classes outside the entities package,
- *     so every entity can be tested without a window.</li>
- *     <li>An entity is never removed directly from a list: call {@link #markForRemoval()} and the
- *     world removes it at the end of the frame.</li>
- * </ul>
+ * Anything placed in the game world: characters, projectiles, webs. Its position is the center of
+ * its hitbox.
  */
 public abstract class Entity {
-
     /** Center of the entity, in world units. */
     protected final Vector2 position;
-    /** Width of the hitbox, in world units. */
+    /** Width of the hitbox. */
     protected final float width;
-    /** Height of the hitbox, in world units. */
+    /** Height of the hitbox. */
     protected final float height;
-    /** World the entity belongs to, set by {@link GameWorld#addEntity(Entity)}. May be null in tests. */
+    /** World the entity lives in, null until it is added to one. */
     protected GameWorld world;
-
     private boolean removed;
 
     /**
      * Creates an entity.
      *
-     * @param x      x coordinate of the center
-     * @param y      y coordinate of the center
+     * @param x      center x
+     * @param y      center y
      * @param width  hitbox width
      * @param height hitbox height
      */
@@ -45,60 +34,71 @@ public abstract class Entity {
     }
 
     /**
-     * Updates the entity logic. Called once per frame by the world.
+     * Updates the entity, called once per frame.
      *
      * @param delta time since the last frame, in seconds
      */
     public abstract void update(float delta);
 
     /**
-     * Returns the center of the entity. The returned vector is the internal one: modify it to move
-     * the entity, copy it ({@code cpy()}) to keep a value.
+     * Returns the center of the entity.
      *
-     * @return the center position
+     * @return the position, in world units
      */
     public Vector2 getPosition() {
         return position;
     }
 
-    /** @return the hitbox width */
+    /**
+     * Returns the hitbox width.
+     *
+     * @return the width
+     */
     public float getWidth() {
         return width;
     }
 
-    /** @return the hitbox height */
+    /**
+     * Returns the hitbox height.
+     *
+     * @return the height
+     */
     public float getHeight() {
         return height;
     }
 
     /**
-     * Returns a new rectangle matching the current hitbox.
+     * Returns the hitbox at the current position.
      *
-     * @return the hitbox in world coordinates
+     * @return the hitbox
      */
     public Rectangle getBounds() {
         return getBoundsAt(position.x, position.y);
     }
 
     /**
-     * Returns the hitbox the entity would have if its center was at the given position.
-     * Useful to test a move against the map before applying it.
+     * Returns the hitbox the entity would have at another position, used to test a move before
+     * doing it.
      *
-     * @param centerX x coordinate of the tested center
-     * @param centerY y coordinate of the tested center
+     * @param centerX center x to test
+     * @param centerY center y to test
      * @return the hitbox at that position
      */
     public Rectangle getBoundsAt(float centerX, float centerY) {
         return new Rectangle(centerX - width / 2f, centerY - height / 2f, width, height);
     }
 
-    /** @return the world this entity belongs to, or null if it was not added to one */
+    /**
+     * Returns the world of the entity.
+     *
+     * @return the world, or null
+     */
     public GameWorld getWorld() {
         return world;
     }
 
     /**
-     * Sets the world of this entity. Called by {@link GameWorld#addEntity(Entity)}.
+     * Sets the world of the entity. Called when it is added to the world.
      *
      * @param world the world
      */
@@ -106,12 +106,16 @@ public abstract class Entity {
         this.world = world;
     }
 
-    /** @return true if the entity must be removed from the world at the end of the frame */
+    /**
+     * Tells if the entity must be removed from the world.
+     *
+     * @return true once {@link #markForRemoval()} was called
+     */
     public boolean isRemoved() {
         return removed;
     }
 
-    /** Asks the world to remove this entity at the end of the frame. */
+    /** Asks the world to remove the entity at the end of the frame. */
     public void markForRemoval() {
         removed = true;
     }

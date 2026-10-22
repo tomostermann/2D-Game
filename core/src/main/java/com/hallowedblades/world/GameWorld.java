@@ -19,7 +19,11 @@ import java.util.List;
  */
 public interface GameWorld {
 
-    /** @return the player of this stage */
+    /**
+     * Returns the player of this stage.
+     *
+     * @return the player of this stage
+     */
     Player getPlayer();
 
     /**
@@ -58,6 +62,10 @@ public interface GameWorld {
      */
     boolean collidesWithMap(Rectangle bounds);
 
-    /** @return the event bus of the game */
+    /**
+     * Returns the event bus of the game.
+     *
+     * @return the event bus of the game
+     */
     EventBus getEventBus();
 }

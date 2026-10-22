@@ -21,12 +21,24 @@ public interface Damageable {
      */
     void heal(float amount);
 
-    /** @return the current health */
+    /**
+     * Returns the current health.
+     *
+     * @return the current health
+     */
     float getHealth();
 
-    /** @return the maximum health */
+    /**
+     * Returns the maximum health.
+     *
+     * @return the maximum health
+     */
     float getMaxHealth();
 
-    /** @return true once the health reached 0 and death was not prevented */
+    /**
+     * Returns true once the health reached 0 and death was not prevented.
+     *
+     * @return true once the health reached 0 and death was not prevented
+     */
     boolean isDead();
 }

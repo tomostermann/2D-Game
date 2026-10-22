@@ -3,8 +3,10 @@ package com.hallowedblades.bonus;
 import com.hallowedblades.entities.player.Player;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -43,21 +45,74 @@ public class BonusFactory {
      * @return the proposed bonuses
      */
     public List<Bonus> rollChoices(int count, Player player) {
-        // TODO feat/bonus-system
-        throw new UnsupportedOperationException("Not implemented yet");
+        List<Bonus> choices = new ArrayList<>();
+        Set<Class<?>> alreadyChosen = new HashSet<>();
+        while (choices.size() < count) {
+            boolean special = random.nextFloat() < BonusRarity.SPECIAL.getChance();
+            Bonus bonus = pick(special ? specialPool : statPool, player, alreadyChosen);
+            if (bonus == null) {
+                bonus = pick(special ? statPool : specialPool, player, alreadyChosen);
+            }
+            if (bonus == null) {
+                break;
+            }
+            choices.add(bonus);
+            alreadyChosen.add(bonus.getClass());
+        }
+        return choices;
     }
 
-    /** @return the stat bonus constructors */
+    private Bonus pick(List<Supplier<Bonus>> pool, Player player, Set<Class<?>> alreadyChosen) {
+        List<Bonus> candidates = new ArrayList<>();
+        for (Supplier<Bonus> supplier : pool) {
+            Bonus bonus = supplier.get();
+            if (!alreadyChosen.contains(bonus.getClass()) && bonus.canBeOfferedTo(player)) {
+                candidates.add(bonus);
+            }
+        }
+        if (candidates.isEmpty()) {
+            return null;
+        }
+        return candidates.get(random.nextInt(candidates.size()));
+    }
+
+    /**
+     * Creates the factory with every bonus of the game: the 4 stat bonuses and the heal on one
+     * side, the 3 special bonuses on the other.
+     *
+     * @param random random generator (give a seed in the tests)
+     * @return the factory used by the game
+     */
+    public static BonusFactory createDefault(Random random) {
+        return new BonusFactory(
+            List.of(DamageBonus::new, DefenseBonus::new, HealthBonus::new, CooldownBonus::new, HealBonus::new),
+            List.of(LifeSteal::new, Execution::new, SecondChance::new),
+            random);
+    }
+
+    /**
+     * Returns the stat bonus constructors.
+     *
+     * @return the stat bonus constructors
+     */
     protected List<Supplier<Bonus>> getStatPool() {
         return statPool;
     }
 
-    /** @return the special bonus constructors */
+    /**
+     * Returns the special bonus constructors.
+     *
+     * @return the special bonus constructors
+     */
     protected List<Supplier<Bonus>> getSpecialPool() {
         return specialPool;
     }
 
-    /** @return the random generator */
+    /**
+     * Returns the random generator.
+     *
+     * @return the random generator
+     */
     protected Random getRandom() {
         return random;
     }

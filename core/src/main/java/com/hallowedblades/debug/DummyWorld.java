@@ -64,7 +64,11 @@ public class DummyWorld implements GameWorld {
         flushPending();
     }
 
-    /** @return the entities of the world, read only */
+    /**
+     * Returns the entities of the world, read only.
+     *
+     * @return the entities of the world, read only
+     */
     public List<Entity> getEntities() {
         return Collections.unmodifiableList(entities);
     }

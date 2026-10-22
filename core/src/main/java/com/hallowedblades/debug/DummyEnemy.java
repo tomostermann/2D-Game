@@ -41,6 +41,5 @@ public class DummyEnemy extends Enemy {
      */
     @Override
     protected void updateBehavior(float delta) {
-        // Dummy.
     }
 }
