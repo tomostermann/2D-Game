@@ -6,9 +6,9 @@ import com.hallowedblades.entities.effects.StatusEffectType;
 import com.hallowedblades.entities.player.Player;
 
 /**
- * Warrior skill 2 (E / RB), like Garen's E: the warrior spins for 2 seconds. Every 0.5 second
- * the enemies around him take 50 % of his damage (4 hits in total), and he gets a shield that
- * raises his defense to 125 %. He can move but not use his basic attack while spinning.
+ * Warrior skill 2 (E / RB), like Garen's E: the warrior spins for 2 seconds. Every 0.5 second the
+ * enemies around him take 50 % of his damage (4 hits in total), and he gets a shield that raises
+ * his defense to 125 %. He can move but not use his basic attack while spinning.
  */
 public class WhirlwindSkill implements Skill {
 
@@ -17,7 +17,7 @@ public class WhirlwindSkill implements Skill {
     /** Duration of the spin, in seconds. */
     public static final float DURATION = 2f;
     /** Defense bonus during the spin: +25 %. */
-    public static final float SHIELD_BONUS = 0.25f;
+    public static final float SHIELD_BONUS = 0.75f;
     /** Radius of the area hit. */
     public static final float RADIUS = 24f;
     /** Time between two hits, in seconds. */
@@ -25,7 +25,7 @@ public class WhirlwindSkill implements Skill {
     /** Number of hits. */
     public static final int TICK_COUNT = 4;
     /** Damage of a hit, as a part of the warrior damage. */
-    public static final float TICK_DAMAGE_RATIO = 0.5f;
+    public static final float TICK_DAMAGE_RATIO = 1f;
 
     private Player user;
     private float remainingCooldown;
@@ -34,8 +34,7 @@ public class WhirlwindSkill implements Skill {
     private int ticksDone;
 
     /** Creates the Whirlwind skill, ready to use. */
-    public WhirlwindSkill() {
-    }
+    public WhirlwindSkill() {}
 
     @Override
     public String getName() {
@@ -81,7 +80,7 @@ public class WhirlwindSkill implements Skill {
         }
         float damage = user.getStats().getDamage() * TICK_DAMAGE_RATIO;
         for (GameCharacter target : user.getWorld().findTargetsInRadius(user.getPosition(), RADIUS,
-            user.getTeam().opposite())) {
+                user.getTeam().opposite())) {
             user.dealDamage(target, damage);
         }
     }

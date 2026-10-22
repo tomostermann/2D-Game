@@ -5,10 +5,10 @@ import com.hallowedblades.entities.effects.StatusEffectType;
 import com.hallowedblades.entities.player.Player;
 
 /**
- * Warrior skill 1 (A / LB), like Garen's Q: the warrior moves 50 % faster for 2 seconds and
- * his next basic attack deals 150 % damage. The empowered attack is a normal basic attack:
- * it needs a target in the attack zone and starts the usual attack cooldown. Hitting with it
- * ends the charge; if no enemy is hit within 2 seconds, the bonus is lost.
+ * Warrior skill 1 (A / LB), like Garen's Q: the warrior moves 50 % faster for 2 seconds and his
+ * next basic attack deals 150 % damage. The empowered attack is a normal basic attack: it needs a
+ * target in the attack zone and starts the usual attack cooldown. Hitting with it ends the charge;
+ * if no enemy is hit within 2 seconds, the bonus is lost.
  */
 public class ChargeSkill implements Skill {
 
@@ -26,8 +26,7 @@ public class ChargeSkill implements Skill {
     private float remainingCharge;
 
     /** Creates the Charge skill, ready to use. */
-    public ChargeSkill() {
-    }
+    public ChargeSkill() {}
 
     @Override
     public String getName() {
