@@ -42,6 +42,7 @@ EFFECTS = {
     "ghostbolt-fly": ("Projectile/EnergyBall.png", 16),
     "whirlwind-spin": ("Slash/SpriteSheetCircular.png", 54),
     "charge-aura": ("Magic/Aura/SpriteSheet.png", 25),
+    "slash-hit": ("Slash/SpriteSheetSlash01.png", 26),
 }
 
 

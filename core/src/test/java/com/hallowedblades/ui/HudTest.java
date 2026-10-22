@@ -1,6 +1,9 @@
 package com.hallowedblades.ui;
 
 import com.hallowedblades.bonus.LifeSteal;
+import com.hallowedblades.bonus.RunState;
+import com.hallowedblades.bonus.SecondChance;
+import com.hallowedblades.entities.player.PlayerClass;
 import com.hallowedblades.debug.DummyEnemy;
 import com.hallowedblades.entities.player.Assassin;
 import com.hallowedblades.entities.player.Player;
@@ -16,6 +19,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HudTest {
@@ -129,5 +133,58 @@ class HudTest {
         bus.publish(new BossKilledEvent(1, false));
 
         assertFalse(hud.isBossBarVisible());
+    }
+
+    @Test
+    void noMessageAtStart() {
+        hud.update(0.1f);
+
+        assertNull(hud.getMessage());
+    }
+
+    @Test
+    void secondChanceShowsAMessageWhenItSavesThePlayer() {
+        warrior.addBonus(new SecondChance());
+
+        warrior.takeDamage(warrior.getMaxHealth() * 10, null);
+        hud.update(0.1f);
+
+        assertFalse(warrior.isDead());
+        assertEquals(Hud.SECOND_CHANCE_MESSAGE, hud.getMessage());
+        assertEquals(List.of("Seconde chance" + Hud.USED_SUFFIX), hud.getBonusNames());
+    }
+
+    @Test
+    void messageDisappearsAfterItsTime() {
+        hud.showMessage("Hello");
+
+        hud.update(Hud.MESSAGE_TIME + 0.1f);
+
+        assertNull(hud.getMessage());
+    }
+
+    @Test
+    void secondChanceMessageIsShownOnlyOnce() {
+        warrior.addBonus(new SecondChance());
+        warrior.takeDamage(warrior.getMaxHealth() * 10, null);
+        hud.update(0.1f);
+        hud.update(Hud.MESSAGE_TIME + 0.1f);
+
+        hud.update(0.1f);
+
+        assertNull(hud.getMessage());
+    }
+
+    @Test
+    void secondChanceStillWorksOnTheNextStage() {
+        RunState run = new RunState(PlayerClass.WARRIOR);
+        run.setPlayer(warrior);
+        run.applyBonus(new SecondChance());
+
+        run.nextStage();
+        warrior.takeDamage(warrior.getMaxHealth() * 10, null);
+
+        assertFalse(warrior.isDead());
+        assertEquals(warrior.getMaxHealth() * SecondChance.HEALTH_RESTORED, warrior.getHealth(), 0.01f);
     }
 }

@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.hallowedblades.bonus.Bonus;
+import com.hallowedblades.bonus.SecondChance;
 import com.hallowedblades.entities.GameCharacter;
 import com.hallowedblades.entities.player.Player;
 import com.hallowedblades.events.BossKilledEvent;
@@ -40,6 +41,12 @@ public class Hud {
     public static final float BOSS_WIDTH = 420f;
     /** Height of the boss bar. */
     public static final float BOSS_HEIGHT = 14f;
+    /** Time a message stays at the top of the screen, in seconds. */
+    public static final float MESSAGE_TIME = 2.5f;
+    /** Message shown when the Second chance bonus saves the player. */
+    public static final String SECOND_CHANCE_MESSAGE = "Seconde chance ! Retour a 30 % de PV";
+    /** Added after the name of a Second chance that was already used. */
+    public static final String USED_SUFFIX = " (utilisee)";
 
     private final Player player;
     private final HudRenderer renderer = new HudRenderer(this);
@@ -47,6 +54,9 @@ public class Hud {
     private int campsCleared;
     private GameCharacter boss;
     private String bossName;
+    private String message;
+    private float messageTimeLeft;
+    private boolean secondChanceSeen;
 
     /**
      * Creates the HUD and subscribes it to the game events.
@@ -134,6 +144,53 @@ public class Hud {
     }
 
     /**
+     * Updates the timed message, and shows one when the Second chance bonus has just saved the
+     * player. Called every frame while the game runs.
+     *
+     * @param delta time since the last frame, in seconds
+     */
+    public void update(float delta) {
+        if (messageTimeLeft > 0f) {
+            messageTimeLeft -= delta;
+            if (messageTimeLeft <= 0f) {
+                message = null;
+            }
+        }
+        if (!secondChanceSeen && isSecondChanceUsed()) {
+            secondChanceSeen = true;
+            showMessage(SECOND_CHANCE_MESSAGE);
+        }
+    }
+
+    /**
+     * Shows a message at the top of the screen for {@link #MESSAGE_TIME} seconds.
+     *
+     * @param text message to show
+     */
+    public void showMessage(String text) {
+        message = text;
+        messageTimeLeft = MESSAGE_TIME;
+    }
+
+    /**
+     * Returns the message shown at the top of the screen.
+     *
+     * @return the message, or null when there is none
+     */
+    public String getMessage() {
+        return message;
+    }
+
+    private boolean isSecondChanceUsed() {
+        for (Bonus bonus : player.getBonuses()) {
+            if (bonus instanceof SecondChance secondChance && secondChance.isUsed()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Returns the names of the active bonuses, in the order they were taken.
      *
      * @return names of the active bonuses, in the order they were taken
@@ -141,7 +198,8 @@ public class Hud {
     public List<String> getBonusNames() {
         List<String> names = new ArrayList<>();
         for (Bonus bonus : player.getBonuses()) {
-            names.add(bonus.getName());
+            boolean used = bonus instanceof SecondChance secondChance && secondChance.isUsed();
+            names.add(used ? bonus.getName() + USED_SUFFIX : bonus.getName());
         }
         return names;
     }

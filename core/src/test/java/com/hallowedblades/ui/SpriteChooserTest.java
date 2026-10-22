@@ -138,4 +138,22 @@ class SpriteChooserTest {
 
         assertNull(SpriteChooser.effectOver(assassin));
     }
+
+    @Test
+    void slashOnlyDuringTheBasicAttack() {
+        Player warrior = PlayerFactory.create(PlayerClass.WARRIOR, 0, 0);
+        assertNull(SpriteChooser.attackSlash(warrior));
+
+        warrior.attack();
+
+        assertEquals("slash", SpriteChooser.attackSlash(warrior).character());
+    }
+
+    @Test
+    void slashTurnsWithThePlayer() {
+        assertEquals(0f, SpriteChooser.slashRotation(new Vector2(0, -1)), 0.01f);
+        assertEquals(90f, SpriteChooser.slashRotation(new Vector2(1, 0)), 0.01f);
+        assertEquals(180f, SpriteChooser.slashRotation(new Vector2(0, 1)), 0.01f);
+        assertEquals(270f, SpriteChooser.slashRotation(new Vector2(-1, 0)), 0.01f);
+    }
 }

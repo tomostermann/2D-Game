@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -21,9 +22,11 @@ public class HudRenderer {
     private static final Color READY = new Color(0.35f, 0.8f, 0.45f, 1f);
     private static final Color COOLDOWN = new Color(0.4f, 0.4f, 0.45f, 1f);
     private static final Color BOSS = new Color(1f, 0.5f, 0f, 1f);
+    private static final Color MESSAGE = new Color(1f, 0.85f, 0.3f, 1f);
 
     private final Hud hud;
     private final ScreenViewport viewport = new ScreenViewport();
+    private final GlyphLayout layout = new GlyphLayout();
 
     /**
      * Creates the Hud renderer.
@@ -88,6 +91,12 @@ public class HudRenderer {
         }
         if (hud.isBossBarVisible()) {
             font.draw(batch, hud.getBossName(), bossX, bossY + Hud.BOSS_HEIGHT + 16f);
+        }
+        if (hud.getMessage() != null) {
+            font.setColor(MESSAGE);
+            layout.setText(font, hud.getMessage());
+            font.draw(batch, layout, (width - layout.width) / 2f, bossY - 24f);
+            font.setColor(Color.WHITE);
         }
         batch.end();
     }
