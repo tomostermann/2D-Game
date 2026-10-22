@@ -2,6 +2,7 @@ package com.hallowedblades.world;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Intersector;
@@ -10,6 +11,8 @@ import com.badlogic.gdx.math.Vector2;
 import com.hallowedblades.entities.Entity;
 import com.hallowedblades.entities.GameCharacter;
 import com.hallowedblades.entities.Team;
+import com.hallowedblades.entities.effects.StatusEffect;
+import com.hallowedblades.entities.effects.StatusEffectType;
 import com.hallowedblades.entities.enemies.Enemy;
 import com.hallowedblades.entities.player.Player;
 import com.hallowedblades.events.CampClearedEvent;
@@ -23,9 +26,12 @@ import java.util.List;
  */
 public class GameStage implements GameWorld {
 
+    public static final int[] BUSH_TILES = {873, 893, 894, 895};
+
     private TiledMap map;
     private Rectangle mapBounds;
     private List<Rectangle> obstacles = new ArrayList<>();
+    private List<Rectangle> bushes = new ArrayList<>();
     private Vector2 spawnPoint;
 
     private EventBus eventBus;
@@ -54,6 +60,7 @@ public class GameStage implements GameWorld {
         loadObstacles();
         loadSpawnPoint();
         loadBossGate();
+        loadBushes();
     }
 
     private void loadObstacles() {
@@ -80,6 +87,46 @@ public class GameStage implements GameWorld {
         bossGate = new BossGate(rect, eventBus);
     }
 
+    private void loadBushes() {
+        TiledMapTileLayer decor = (TiledMapTileLayer) map.getLayers().get("decor");
+        float size = decor.getTileWidth();
+        for (int x = 0; x < decor.getWidth(); x++) {
+            for (int y = 0; y < decor.getHeight(); y++) {
+                TiledMapTileLayer.Cell cell = decor.getCell(x, y);
+                if (cell != null && isBushTile(cell.getTile().getId())) {
+                    bushes.add(new Rectangle(x * size, y * size, size, size));
+                }
+            }
+        }
+    }
+
+    private boolean isBushTile(int id) {
+        for (int bush : BUSH_TILES) {
+            if (bush == id) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean isInBush(Vector2 point) {
+        for (Rectangle bush : bushes) {
+            if (bush.contains(point)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void hidePlayerInBush() {
+        if (player == null || player.hasEffect(StatusEffectType.INVISIBLE)) {
+            return;
+        }
+        if (isInBush(player.getPosition())) {
+            player.applyEffect(new StatusEffect(StatusEffectType.INVISIBLE, 1f, 0.1f));
+        }
+    }
+
     /**
      * Adds the player to the stage.
      *
@@ -102,6 +149,7 @@ public class GameStage implements GameWorld {
                 entities.remove(entity);
             }
         }
+        hidePlayerInBush();
         checkCamps();
     }
 
