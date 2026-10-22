@@ -80,8 +80,8 @@ public class HudRenderer {
         batch.begin();
         font.setColor(Color.WHITE);
         font.draw(batch, hud.getHealthText(), Hud.MARGIN + 6f, healthY + Hud.HEALTH_HEIGHT - 2f);
-        font.draw(batch, Hud.skillText("A", player.getPrimarySkill()), Hud.MARGIN, skillY + 22f);
-        font.draw(batch, Hud.skillText("E", player.getSecondarySkill()), secondSkillX, skillY + 22f);
+        font.draw(batch, Hud.skillText(hud.getPrimaryKey(), player.getPrimarySkill()), Hud.MARGIN, skillY + 22f);
+        font.draw(batch, Hud.skillText(hud.getSecondaryKey(), player.getSecondarySkill()), secondSkillX, skillY + 22f);
         float rightX = width - Hud.MARGIN - 200f;
         font.draw(batch, hud.getCampsText(), rightX, top);
         float bonusY = top - 22f;

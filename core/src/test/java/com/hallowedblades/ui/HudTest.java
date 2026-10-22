@@ -11,6 +11,10 @@ import com.hallowedblades.entities.player.Warrior;
 import com.hallowedblades.events.BossKilledEvent;
 import com.hallowedblades.events.CampClearedEvent;
 import com.hallowedblades.events.EventBus;
+import com.hallowedblades.input.Gamepad;
+import com.hallowedblades.input.GamepadAxis;
+import com.hallowedblades.input.GamepadButton;
+import com.hallowedblades.input.GamepadController;
 import com.hallowedblades.skills.ChargeSkill;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -186,5 +190,36 @@ class HudTest {
 
         assertFalse(warrior.isDead());
         assertEquals(warrior.getMaxHealth() * SecondChance.HEALTH_RESTORED, warrior.getHealth(), 0.01f);
+    }
+
+    @Test
+    void keyboardKeysByDefault() {
+        assertFalse(hud.isUsingGamepad());
+        assertEquals("A", hud.getPrimaryKey());
+        assertEquals("E", hud.getSecondaryKey());
+    }
+
+    @Test
+    void gamepadButtonsWithAGamepad() {
+        warrior.setInput(new GamepadController(new Gamepad() {
+            @Override
+            public boolean isConnected() {
+                return true;
+            }
+
+            @Override
+            public boolean isPressed(GamepadButton button) {
+                return false;
+            }
+
+            @Override
+            public float getAxis(GamepadAxis axis) {
+                return 0f;
+            }
+        }));
+
+        assertTrue(hud.isUsingGamepad());
+        assertEquals("LB", hud.getPrimaryKey());
+        assertEquals("RB", hud.getSecondaryKey());
     }
 }
