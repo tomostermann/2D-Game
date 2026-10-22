@@ -280,6 +280,7 @@ public class GameScreen extends ScreenAdapter {
         handleDebugKeys();
         stats.addTime(delta);
         stage.update(delta);
+        hud.update(delta);
         cameraController.follow(player.getPosition());
         if (nextStageReady) {
             goToNextStage();

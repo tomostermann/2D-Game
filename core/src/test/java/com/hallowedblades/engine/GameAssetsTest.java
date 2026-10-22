@@ -59,6 +59,7 @@ class GameAssetsTest {
         assertEquals(4, counts.get("ghostbolt-fly"));
         assertEquals(7, counts.get("whirlwind-spin"));
         assertEquals(5, counts.get("charge-aura"));
+        assertEquals(5, counts.get("slash-hit"));
     }
 
     @Test

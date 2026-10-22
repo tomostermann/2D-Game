@@ -39,6 +39,8 @@ public final class SpriteChooser {
     public static final float SMALL_SPIDER_SCALE = 0.75f;
     /** Width of one frame of the whirlwind effect in the pack, in pixels. */
     public static final float WHIRLWIND_FRAME_SIZE = 54f;
+    /** Size of the slash drawn on the basic attack. */
+    public static final float SLASH_SCALE = 0.75f;
     /** The ghost bolt is drawn a bit smaller than its 16 pixels. */
     public static final float GHOST_BOLT_SCALE = 0.75f;
 
@@ -133,6 +135,30 @@ public final class SpriteChooser {
             return new Choice("whirlwind", "spin", null, WhirlwindSkill.RADIUS * 2f / WHIRLWIND_FRAME_SIZE);
         }
         return null;
+    }
+
+    /**
+     * Effect of the basic attack: a slash drawn on the area hit, while the attack plays.
+     *
+     * @param player player to draw
+     * @return the slash, or null when the player is not attacking
+     */
+    public static Choice attackSlash(Player player) {
+        if (player.isAttacking()) {
+            return new Choice("slash", "hit", null, SLASH_SCALE);
+        }
+        return null;
+    }
+
+    /**
+     * Rotation of the slash so that it faces the same way as the player. The slash of the pack
+     * points down.
+     *
+     * @param facing direction the player looks at
+     * @return the rotation, in degrees, counterclockwise
+     */
+    public static float slashRotation(Vector2 facing) {
+        return (facing.angleDeg() + 90f) % 360f;
     }
 
     private static boolean isSpinning(Skill skill) {

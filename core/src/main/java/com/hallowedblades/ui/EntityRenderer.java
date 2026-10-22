@@ -10,6 +10,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.hallowedblades.engine.GameAssets;
 import com.hallowedblades.entities.Entity;
+import com.hallowedblades.entities.GameCharacter;
 import com.hallowedblades.entities.boss.Boss;
 import com.hallowedblades.entities.boss.PumpkinBoss;
 import com.hallowedblades.entities.effects.StatusEffectType;
@@ -37,6 +38,9 @@ public class EntityRenderer {
 
     private static final Color WEB = new Color(0.85f, 0.85f, 0.9f, 0.8f);
     private static final Color WHIRLWIND = new Color(1f, 1f, 1f, 0.85f);
+    private static final Color HIT = new Color(1f, 0.35f, 0.35f, 1f);
+    /** Time a character stays red after being hit, in seconds. */
+    private static final float HIT_FLASH_TIME = 0.12f;
     /** Spin speed of the shurikens, in degrees per second. */
     private static final float SHURIKEN_SPIN = 720f;
     private static final Color NO_SPRITE = new Color(1f, 0.2f, 0.2f, 1f);
@@ -46,6 +50,10 @@ public class EntityRenderer {
     private final GameAssets assets;
     private final Map<String, Animation<TextureRegion>> animations = new HashMap<>();
     private Map<Entity, Vector2> lastPositions = new IdentityHashMap<>();
+    private Map<Entity, Float> lastHealth = new IdentityHashMap<>();
+    private final Map<Entity, Float> hitUntil = new IdentityHashMap<>();
+    private boolean wasAttacking;
+    private float attackStartedAt;
     private float time;
 
     /**
@@ -76,6 +84,7 @@ public class EntityRenderer {
         sorted.sort(Comparator.comparingDouble((Entity e) -> e.getPosition().y).reversed());
         List<Entity> withoutSprite = new ArrayList<>();
         Map<Entity, Vector2> positions = new IdentityHashMap<>();
+        updateHits(entities);
 
         batch.setProjectionMatrix(projection);
         batch.begin();
@@ -121,6 +130,45 @@ public class EntityRenderer {
         shapes.end();
     }
 
+    private void updateHits(List<Entity> entities) {
+        Map<Entity, Float> health = new IdentityHashMap<>();
+        for (Entity entity : entities) {
+            if (entity instanceof GameCharacter character) {
+                Float before = lastHealth.get(entity);
+                if (before != null && character.getHealth() < before) {
+                    hitUntil.put(entity, time + HIT_FLASH_TIME);
+                }
+                health.put(entity, character.getHealth());
+            }
+        }
+        lastHealth = health;
+        hitUntil.keySet().retainAll(health.keySet());
+    }
+
+    private void drawSlash(SpriteBatch batch, Player player) {
+        SpriteChooser.Choice slash = SpriteChooser.attackSlash(player);
+        if (slash == null) {
+            wasAttacking = false;
+            return;
+        }
+        if (!wasAttacking) {
+            wasAttacking = true;
+            attackStartedAt = time;
+        }
+        Object[] frames = animation(slash).getKeyFrames();
+        float frameTime = Player.ATTACK_ANIMATION_TIME / frames.length;
+        int index = Math.min(frames.length - 1, (int) ((time - attackStartedAt) / frameTime));
+        TextureRegion frame = (TextureRegion) frames[index];
+        Rectangle area = player.getAttackArea();
+        float width = frame.getRegionWidth() * slash.scale();
+        float height = frame.getRegionHeight() * slash.scale();
+        float x = area.x + area.width / 2f - width / 2f;
+        float y = area.y + area.height / 2f - height / 2f;
+        batch.setColor(Color.WHITE);
+        batch.draw(frame, x, y, width / 2f, height / 2f, width, height, 1f, 1f,
+            SpriteChooser.slashRotation(player.getFacing()));
+    }
+
     private void drawPlayer(SpriteBatch batch, Player player, SpriteChooser.Choice choice) {
         SpriteChooser.Choice under = SpriteChooser.effectUnder(player);
         if (under != null) {
@@ -134,6 +182,7 @@ public class EntityRenderer {
             batch.setColor(WHIRLWIND);
             drawFrame(batch, over, player.getPosition(), 0f);
         }
+        drawSlash(batch, player);
     }
 
     private void drawProjectiles(SpriteBatch batch, List<Entity> entities, List<Entity> withoutSprite) {
@@ -166,6 +215,10 @@ public class EntityRenderer {
     }
 
     private Color tintOf(Entity entity) {
+        Float until = hitUntil.get(entity);
+        if (until != null && time < until) {
+            return HIT;
+        }
         if (entity instanceof Player player && player.hasEffect(StatusEffectType.INVISIBLE)) {
             return new Color(1f, 1f, 1f, 0.35f);
         }
