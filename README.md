@@ -28,7 +28,7 @@ Sous Windows, remplacer `./gradlew` par `gradlew.bat`.
 
 ```bash
 ./gradlew lwjgl3:jar
-java -jar lwjgl3/build/libs/<nom-du-jar>.jar
+java -jar lwjgl3/build/libs/HallowedBlades-1.0.0.jar
 ```
 
 Le `.jar` contient le jeu et toutes ses ressources : il se lance sur n'importe quel ordinateur
@@ -76,6 +76,8 @@ F2 tue le joueur, J ouvre la porte du boss, H va au boss du dernier stage.
 - `docs` : Game Design Document, [architecture](docs/ARCHITECTURE.md), [diagrammes UML](docs/uml/README.md),
   conventions de l'équipe.
 - `tools` : script qui génère l'atlas des sprites.
+
+Pour tester une classe seule dans un petit monde vide (bac à sable) : `./gradlew lwjgl3:sandbox`.
 
 L'architecture et les design patterns sont décrits dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
